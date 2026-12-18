@@ -1,0 +1,15 @@
+{
+  "name": "forkfull-frontend",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "bun run --filter '*' build",
+    "dev": "bun run --filter forkfull-ui dev",
+    "docs": "bun run --filter knowledge-base start",
+    "lint": "bun run --filter '*' lint",
+    "typecheck": "bun run --filter '*' typecheck",
+    "check": "bun run lint && bun run typecheck && bun run build"
+  }
+}

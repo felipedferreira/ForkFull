@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "forkfull-ui", "runtimeExecutable": "bun", "runtimeArgs": ["run", "--cwd", "frontend/apps/forkfull-ui", "dev"], "port": 4620 },
+    { "name": "knowledge-base", "runtimeExecutable": "bun", "runtimeArgs": ["run", "--cwd", "frontend/apps/knowledge-base", "start", "--no-open"], "port": 4630 }
+  ]
+}
