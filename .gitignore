@@ -1,0 +1,23 @@
+# Repo-wide rules only. Project-specific rules live next to each project:
+# backend/.gitignore and frontend/apps/*/.gitignore
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS clutter
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Editor folders opened at the repo root
+.idea/
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json

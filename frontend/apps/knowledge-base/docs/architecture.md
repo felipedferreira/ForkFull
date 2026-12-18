@@ -1,0 +1,114 @@
+---
+sidebar_position: 3
+---
+
+# ForkFull architecture
+
+## Current state
+
+The backend is a shell: projects and references exist, but there are no features,
+database, port interfaces, adapter implementations or tests yet. The frontend is a "Coming soon" page, alongside this knowledge base.
+The rest of this document describes how the code is meant to be built.
+
+## Modular monolith
+
+The backend deploys as one application, `ForkFull.Web`, split into modules.
+
+| Module | Responsibility | Has Contracts |
+|---|---|---|
+| Accounts | Sign-up and login | No |
+| Profiles | A cook's public page: name, bio, photo | Yes |
+| Recipes | Recipes, ingredients and each cook's categories | Yes |
+| Follows | Who follows whom | Yes |
+| Feed | New recipes from followed cooks; stores nothing | No |
+
+A `.Contracts` project is a module's public door: interfaces and data shapes that other
+modules may use. Add one only when another module needs to call in.
+
+## Backend diagram
+
+An arrow from A to B means A has a project reference to B. To keep it readable, arrows to
+`SharedKernel` are left out: every module references it.
+
+```mermaid
+flowchart TB
+    Web[ForkFull.Web]
+
+    subgraph Modules
+        Accounts
+        Feed
+        subgraph FollowsModule[Follows]
+            Follows --> FollowsContracts[Follows.Contracts]
+        end
+        subgraph ProfilesModule[Profiles]
+            Profiles --> ProfilesContracts[Profiles.Contracts]
+        end
+        subgraph RecipesModule[Recipes]
+            Recipes --> RecipesContracts[Recipes.Contracts]
+        end
+    end
+
+    subgraph Adapters
+        Email[Adapters.Email]
+        FileStorage[Adapters.FileStorage]
+    end
+
+    PortsProject[ForkFull.Ports]
+
+    SharedKernel[ForkFull.SharedKernel]
+
+    Web --> Accounts & Feed & Follows & Profiles & Recipes
+    Web --> Email & FileStorage
+    Email --> PortsProject
+    FileStorage --> PortsProject
+
+    Feed --> FollowsContracts & ProfilesContracts & RecipesContracts
+```
+
+Test projects:
+
+| Project | References |
+|---|---|
+| `ForkFull.Unit.Tests` | The five modules |
+| `ForkFull.Integration.Tests` | `ForkFull.Web` |
+| `ForkFull.Architecture.Tests` | `ForkFull.Web` |
+| `ForkFull.End2End.Tests` | None |
+
+Update this diagram when you add a project or change a reference.
+
+## Project references
+
+- `Web` references the five modules and both adapters.
+- Every module references `SharedKernel`.
+- Each adapter references `ForkFull.Ports`.
+- A module references `ForkFull.Ports` only when it needs a port. None do yet.
+- `Profiles`, `Recipes` and `Follows` reference their own `Contracts`.
+- `Feed` references those three `Contracts` projects.
+
+## Ports and adapters
+
+A port is an interface for something the application needs. An adapter implements it
+with a specific technology, and `Web` registers which adapter to use.
+
+- A port needed by one module lives in that module's `Ports/` folder.
+- A port that has an adapter in `src/Adapters/`, or is used by several modules, lives in
+  `ForkFull.Ports`.
+- `SharedKernel` holds domain building blocks only, not ports.
+- Email and file storage adapters are separate projects under `src/Adapters/`.
+- Database adapters and migrations live inside the owning module, so its entities stay private.
+
+Add ports for things outside the application, not for every class.
+
+## Feed
+
+Feed asks Follows who the user follows, asks Recipes for their newest recipes and asks
+Profiles for names and photos. It reads on request; there are no events or stored feed entries.
+
+## Tests
+
+| Project | Purpose |
+|---|---|
+| `ForkFull.Unit.Tests` | One rule or class, no database or web server |
+| `ForkFull.Integration.Tests` | Parts working together, including a real test database |
+| `ForkFull.Architecture.Tests` | Module boundary rules |
+| `ForkFull.End2End.Tests` | Whole user journeys against the running app |

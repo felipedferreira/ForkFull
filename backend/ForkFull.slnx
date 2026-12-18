@@ -1,0 +1,36 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ForkFull.Ports/ForkFull.Ports.csproj" />
+    <Project Path="src/ForkFull.SharedKernel/ForkFull.SharedKernel.csproj" />
+    <Project Path="src/ForkFull.Web/ForkFull.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Adapters/">
+    <Project Path="src/Adapters/ForkFull.Adapters.Email/ForkFull.Adapters.Email.csproj" />
+    <Project Path="src/Adapters/ForkFull.Adapters.FileStorage/ForkFull.Adapters.FileStorage.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Accounts/">
+    <Project Path="src/Modules/Accounts/ForkFull.Accounts/ForkFull.Accounts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Feed/">
+    <Project Path="src/Modules/Feed/ForkFull.Feed/ForkFull.Feed.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Follows/">
+    <Project Path="src/Modules/Follows/ForkFull.Follows.Contracts/ForkFull.Follows.Contracts.csproj" />
+    <Project Path="src/Modules/Follows/ForkFull.Follows/ForkFull.Follows.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Profiles/">
+    <Project Path="src/Modules/Profiles/ForkFull.Profiles.Contracts/ForkFull.Profiles.Contracts.csproj" />
+    <Project Path="src/Modules/Profiles/ForkFull.Profiles/ForkFull.Profiles.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Recipes/">
+    <Project Path="src/Modules/Recipes/ForkFull.Recipes.Contracts/ForkFull.Recipes.Contracts.csproj" />
+    <Project Path="src/Modules/Recipes/ForkFull.Recipes/ForkFull.Recipes.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ForkFull.Architecture.Tests/ForkFull.Architecture.Tests.csproj" />
+    <Project Path="tests/ForkFull.End2End.Tests/ForkFull.End2End.Tests.csproj" />
+    <Project Path="tests/ForkFull.Integration.Tests/ForkFull.Integration.Tests.csproj" />
+    <Project Path="tests/ForkFull.Unit.Tests/ForkFull.Unit.Tests.csproj" />
+  </Folder>
+</Solution>

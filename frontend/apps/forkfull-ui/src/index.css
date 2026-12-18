@@ -1,0 +1,77 @@
+:root {
+  --enamel: #f6f8f7;
+  --cobalt: #1d3f9e;
+  --ink: #142150;
+  --butter: #f2c14e;
+
+  font: 1.125rem/1.6 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cobalt);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 4vw, 3rem);
+}
+
+/* An enamel dish: white face with a thin cobalt line inside the rim. */
+.plate {
+  width: min(100%, 46rem);
+  padding: clamp(2rem, 7vw, 4.5rem);
+  background: var(--enamel);
+  border-radius: 2.5rem;
+  outline: 2px solid var(--cobalt);
+  outline-offset: -0.9rem;
+}
+
+.wordmark,
+h1 {
+  font-family: 'Sitka Display', 'Iowan Old Style', Georgia, serif;
+}
+
+.wordmark {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--cobalt);
+}
+
+h1 {
+  margin: 1.5rem 0 1rem;
+  font-size: clamp(3rem, 13vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 30rem;
+  font-size: 1.25rem;
+}
+
+.features {
+  margin-top: 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+
+.features li::before {
+  content: '';
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0.6rem;
+  border-radius: 50%;
+  background: var(--butter);
+}
