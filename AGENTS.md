@@ -40,6 +40,9 @@ Knowledge base, from `frontend/apps/knowledge-base/`:
 - Run: `bun run start` (http://localhost:4630)
 - Check: `bun run typecheck` and `bun run build`
 
+CI (`.github/workflows/ci.yml`) builds and tests the backend and runs `bun run check` on every
+pull request and on pushes to `main`.
+
 ## Rules
 
 - A module never references another module's main project, only its `.Contracts` project.
