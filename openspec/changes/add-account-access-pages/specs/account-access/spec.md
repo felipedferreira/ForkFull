@@ -87,8 +87,12 @@ The trouble page SHALL accept the email the account was created with and SHALL a
 confirmation, without revealing whether an account exists.
 
 #### Scenario: Submit email
-- **WHEN** the visitor submits a syntactically valid email
+- **WHEN** the visitor submits a syntactically valid email and the account service accepts the request
 - **THEN** a generic "check your email" confirmation is shown, saying that if an account uses that email, a username and a password reset link have been sent to it
+
+#### Scenario: Recovery not connected or unavailable
+- **WHEN** the visitor submits a syntactically valid email and the account service reports not connected or unavailable
+- **THEN** the page shows "Password recovery is not connected yet." or the unavailable message, and no confirmation appears
 
 #### Scenario: Invalid or empty email
 - **WHEN** the visitor submits an empty or malformed email

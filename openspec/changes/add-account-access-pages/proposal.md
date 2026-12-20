@@ -18,7 +18,8 @@ committed to endpoints or email delivery.
 - Add a **Sign in** page at `/sign-in` using email or username and password, with a "keep me
   signed in" option and links to trouble signing in and to sign up.
 - Add a **Trouble signing in?** page at `/sign-in/trouble`. It takes the email the account was
-  created with and always shows the same generic confirmation, which covers both the username and
+  created with and shows the same generic confirmation once the account service accepts the request.
+  While the service is not connected, it shows that recovery is not connected yet. The confirmation covers both the username and
   a password reset link.
 - Add an `accountService` boundary. Every call reports "not connected" (or "unavailable") until the
   API exists, so no screen pretends an action succeeded. No demo account is shipped.

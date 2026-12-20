@@ -45,9 +45,10 @@ server errors map to `unavailable`. When the API lands, only the service bodies 
 ### Sign-up steps and recovery copy
 Sign-up has three steps: account details, username (format rules plus an availability check), and
 cuisines (skippable). Accounts are created only at the last step. If the email is already in use,
-the visitor returns to step one; if the username is taken, to step two. The trouble page always shows
-the same generic confirmation, whether or not an account matches, so the UI never reveals whether an
-account exists. Sign-in uses one generic credential error for the same reason.
+the visitor returns to step one; if the username is taken, to step two. The trouble page shows the
+same generic confirmation whether or not an account matches, so the UI never reveals whether an
+account exists. While the account service is not connected or unavailable, it shows that status
+instead of a confirmation, so no success is faked. Sign-in uses one generic credential error for the same reason.
 
 ### Focus and error timing
 Errors appear after the visitor first tries to continue, then update as they type. Focus moves to the
