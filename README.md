@@ -77,6 +77,7 @@ frontend/
 
 - [Architecture](frontend/apps/knowledge-base/docs/architecture.md)
 - [AGENTS.md](AGENTS.md): instructions for AI coding agents
+- [UI/UX design lead](.agents/agents/ui-ux-designer.md): the design role agents use for UI work
 
 ## License
 
