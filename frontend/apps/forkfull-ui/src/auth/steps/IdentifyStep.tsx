@@ -5,46 +5,49 @@ import { FormField } from '../components/FormField'
 import { PasswordField } from '../components/PasswordField'
 import { accountService } from '../accountService'
 import { useAuthDraft } from '../authDraft'
-import { isValidEmail } from '../validation'
+import { firstInvalid, visibleError } from '../formRules'
+import { useSignInForm, signInRules, type SignInField } from '../signInForm'
 import styles from '../Auth.module.css'
-import { focusField, reportErrors } from './formErrors'
+import { focusField } from './formErrors'
 import { NotConnectedNote, StepTitle } from './shared'
 
-type Field = 'ident' | 'password'
-const ORDER: readonly Field[] = ['ident', 'password']
-const ids: Record<Field, string> = { ident: 'signin-ident', password: 'signin-password' }
+const STEP_FIELDS: readonly SignInField[] = ['ident', 'password']
+const ids: Record<'ident' | 'password', string> = { ident: 'signin-ident', password: 'signin-password' }
 
 // One combined sign-in: identity and password together. Route: /sign-in
 export function IdentifyStep() {
+  const form = useSignInForm()
   const { draft, update } = useAuthDraft()
   const { completeSignIn } = useSession()
   const navigate = useNavigate()
-  const [password, setPassword] = useState('')
-  const [keepSignedIn, setKeepSignedIn] = useState(true)
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
+  const [attempted, setAttempted] = useState(false)
   const [notice, setNotice] = useState<string>()
 
+  // The recovery and sign-up pages start from what was typed here.
   const goToTrouble = () => {
-    const ident = draft.ident.trim()
+    const ident = form.getFieldValue('ident').trim()
     if (!draft.recoveryEmail && ident.includes('@')) update({ recoveryEmail: ident.toLowerCase() })
     navigate({ to: '/sign-in/trouble' })
   }
 
   const goToCreate = () => {
-    const ident = draft.ident.trim()
+    const ident = form.getFieldValue('ident').trim()
     if (!draft.email && ident.includes('@')) update({ email: ident.toLowerCase() })
     navigate({ to: '/sign-up' })
   }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const ident = draft.ident.trim()
-    const found: Partial<Record<Field, string>> = {}
-    if (!ident) found.ident = 'Enter your email or username.'
-    else if (ident.includes('@') && !isValidEmail(ident)) found.ident = 'That email looks incomplete. Check for a typo.'
-    if (!password) found.password = 'Enter your password.'
-    if (reportErrors(found, ORDER, setErrors, (field) => ids[field])) return
+    setAttempted(true)
+    form.setFieldValue('ident', form.getFieldValue('ident').trim())
 
+    const invalid = await firstInvalid(STEP_FIELDS, (field) => form.validateField(field, 'submit'))
+    if (invalid) {
+      focusField(ids[invalid as keyof typeof ids])
+      return
+    }
+
+    const { ident, password } = form.state.values
     const result = await accountService.signIn(ident, password)
     if (result.ok) {
       completeSignIn(result.user, `Signed in as @${result.user.handle}.`)
@@ -58,35 +61,45 @@ export function IdentifyStep() {
     <>
       <StepTitle title="Welcome to ForkFull" subtitle="Sign in with your email or username and password." />
       <form onSubmit={submit} noValidate>
-        <FormField
-          id={ids.ident}
-          label="Email or username"
-          type="text"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          value={draft.ident}
-          onChange={(ident) => {
-            update({ ident })
-            if (errors.ident) setErrors({ ...errors, ident: undefined })
-          }}
-          error={errors.ident}
-        />
-        <PasswordField
-          id={ids.password}
-          label="Password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(value) => {
-            setPassword(value)
-            if (errors.password) setErrors({ ...errors, password: undefined })
-          }}
-          error={errors.password}
-        />
-        <label className={styles.check}>
-          <input type="checkbox" checked={keepSignedIn} onChange={(event) => setKeepSignedIn(event.target.checked)} />
-          Keep me signed in on this device
-        </label>
+        <form.Field name="ident" validators={signInRules.ident}>
+          {(field) => (
+            <FormField
+              id={ids.ident}
+              label="Email or username"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={field.state.value}
+              onChange={field.handleChange}
+              error={visibleError(field.state.meta.errors, attempted)}
+            />
+          )}
+        </form.Field>
+        <form.Field name="password" validators={signInRules.password}>
+          {(field) => (
+            <PasswordField
+              id={ids.password}
+              label="Password"
+              autoComplete="current-password"
+              value={field.state.value}
+              onChange={field.handleChange}
+              error={visibleError(field.state.meta.errors, attempted)}
+            />
+          )}
+        </form.Field>
+        <form.Field name="keepSignedIn">
+          {(field) => (
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={field.state.value}
+                onChange={(event) => field.handleChange(event.target.checked)}
+              />
+              Keep me signed in on this device
+            </label>
+          )}
+        </form.Field>
         <button type="submit" className="btn primary block">
           Sign in
         </button>
