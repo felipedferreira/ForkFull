@@ -1,19 +1,35 @@
+import { useCallback, useState } from 'react'
+import { RouterProvider } from '@tanstack/react-router'
+import type { SignedInUser } from './auth/accountService'
+import { router } from './router'
+import { SessionContext } from './session'
+import { Toast, type ToastMessage } from './components/Toast'
+
 function App() {
+  const [user, setUser] = useState<SignedInUser | null>(null)
+  const [toast, setToast] = useState<ToastMessage | null>(null)
+
+  const showToast = useCallback((text: string) => setToast({ id: Date.now(), text }), [])
+
+  const completeSignIn = useCallback(
+    (nextUser: SignedInUser, message: string) => {
+      setUser(nextUser)
+      showToast(message)
+      void router.navigate({ to: '/' })
+    },
+    [showToast],
+  )
+
+  const signOut = useCallback(() => {
+    setUser(null)
+    showToast('Signed out.')
+  }, [showToast])
+
   return (
-    <main className="plate">
-      <p className="wordmark">ForkFull</p>
-      <h1>Coming soon</h1>
-      <p className="lead">
-        A social network for cooks. A place to keep your recipes and see what
-        other cooks are making.
-      </p>
-      <ul className="features">
-        <li>Make your own cook's page</li>
-        <li>Sort recipes into categories you choose</li>
-        <li>Follow other cooks</li>
-        <li>See their new recipes in your feed</li>
-      </ul>
-    </main>
+    <SessionContext.Provider value={{ user, completeSignIn, signOut }}>
+      <RouterProvider router={router} />
+      <Toast message={toast} />
+    </SessionContext.Provider>
   )
 }
 
