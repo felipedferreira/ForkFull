@@ -7,7 +7,8 @@ sidebar_position: 3
 ## Current state
 
 The backend is a shell: projects and references exist, but there are no features,
-database, port interfaces, adapter implementations or tests yet. The frontend is a "Coming soon" page, alongside this knowledge base.
+database, port interfaces, adapter implementations or tests yet. The frontend has a landing page and
+[authentication screens](authentication/overview.md) that are not connected to the backend, alongside this knowledge base.
 The rest of this document describes how the code is meant to be built.
 
 ## Modular monolith
