@@ -28,11 +28,18 @@ export function BackLink({ label, onClick }: { label: string; onClick: () => voi
   )
 }
 
-// Shown when a step's action can't complete because the account service isn't connected.
-export function NotConnectedNote({ text }: { text: string }) {
+// The result of a step's action. The live region stays mounted so new text is announced.
+export function FormNote({ text }: { text?: string }) {
+  return <div role="status">{text ? <p className="note">{text}</p> : null}</div>
+}
+
+// Announces that a request is running. The button shows the same words.
+export function PendingStatus({ text }: { text: string }) {
   return (
-    <p className="note" role="status">
+    <p className="sr-only" role="status">
       {text}
     </p>
   )
 }
+
+export const UNAVAILABLE_TEXT = "We couldn't reach ForkFull. Check your connection and try again."

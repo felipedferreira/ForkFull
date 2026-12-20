@@ -9,28 +9,30 @@ committed to endpoints or email delivery.
 
 ## What Changes
 
-- Add client-side routing to `forkfull-ui`, keeping the existing landing plate at `/`.
-- Add a **Sign up** page at `/sign-up` collecting User ID, email, password and confirm password.
-- Add a **Sign in** page at `/sign-in` using User ID and password only, with links to both
-  recovery flows.
-- Add a **Forgot password** page at `/recover/password` that takes a User ID and shows a generic
-  "if an account matches, we've sent an email" confirmation.
-- Add a **Forgot user ID** page at `/recover/user-id` that takes an email and shows the same
-  generic confirmation.
-- Add a **Set new password** page at `/reset-password` accepting new password and confirm
-  password, standing in for the page an emailed reset link would open.
-- Add an in-memory fake auth service so the forms simulate validation, loading, success and error
-  states with no network calls. It is stateful for the browser session and seeded with one demo
-  account, so registration, duplicate User ID, wrong credentials and recovery can be exercised.
-- **Out of scope:** backend endpoints, real email delivery, persistence across reloads, session
-  handling beyond the fake service, and profile fields (display name, bio, photo).
+- Add client-side routing to `forkfull-ui` with TanStack Router, keeping the landing page at `/`.
+- Add a three-step **Sign up** flow:
+  - `/sign-up`: first name, last name, email, password and confirm password.
+  - `/sign-up/username`: choose a username, with an availability check.
+  - `/sign-up/feed`: pick cuisines, or skip.
+  One form holds the details across the steps in memory. Reloading the page returns to step one.
+- Add a **Sign in** page at `/sign-in` using email or username and password, with a "keep me
+  signed in" option and links to trouble signing in and to sign up.
+- Add a **Trouble signing in?** page at `/sign-in/trouble`. It takes the email the account was
+  created with and always shows the same generic confirmation, which covers both the username and
+  a password reset link.
+- Add an `accountService` boundary. Every call reports "not connected" (or "unavailable") until the
+  API exists, so no screen pretends an action succeeded. No demo account is shipped.
+- Add light and dark themes, with a toggle that remembers the choice.
+- **Out of scope:** backend endpoints, real email delivery, persisted accounts, session handling
+  beyond the UI, profile fields beyond the sign-up fields (bio, photo), and separate forgot-password,
+  forgot-user-ID and reset-password pages.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `account-access`: Sign-up, sign-in, password reset and user ID recovery pages, including their
-  routing, validation and simulated UI states.
+- `account-access`: Sign-up, sign-in and account-trouble pages, including their routing, validation,
+  focus handling and not-connected states.
 
 ### Modified Capabilities
 
@@ -38,6 +40,7 @@ None.
 
 ## Impact
 
-- `frontend/apps/forkfull-ui`: new routing dependency, route registration, access pages, shared
-  form styles and a fake auth service.
-- No backend, database, email adapter or knowledge-base changes.
+- `frontend/apps/forkfull-ui`: new routing and form dependencies (TanStack Router and TanStack
+  Form), the route tree, access pages, shared form rules and styles, the account service boundary,
+  and the theme toggle.
+- No backend, database or email adapter changes. Knowledge-base notes are not part of this change.

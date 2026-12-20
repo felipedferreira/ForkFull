@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useStore } from '@tanstack/react-form'
 import { FormField } from '../components/FormField'
 import { PasswordField } from '../components/PasswordField'
+import { useAuthDraft } from '../authDraft'
 import { visibleError } from '../formRules'
 import { confirmProblem, rules, useSignUpForm, validateFields, type SignUpField } from '../signUpForm'
 import styles from '../Auth.module.css'
@@ -21,7 +23,13 @@ const ids: Record<'firstName' | 'lastName' | 'email' | 'password' | 'confirmPass
 export function CreateStep() {
   const form = useSignUpForm()
   const navigate = useNavigate()
+  const { update } = useAuthDraft()
   const [attempted, setAttempted] = useState(false)
+  const takenEmail = useStore(form.store, (state) => state.values.takenEmail)
+  const takenEmailError = (email: string) =>
+    takenEmail && email.trim().toLowerCase() === takenEmail
+      ? 'An account already uses this email. Use a different one, or go back to sign in.'
+      : undefined
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -33,6 +41,10 @@ export function CreateStep() {
     const invalid = await validateFields(form, STEP_FIELDS)
     if (invalid) {
       focusField(ids[invalid as keyof typeof ids])
+      return
+    }
+    if (takenEmailError(form.getFieldValue('email'))) {
+      focusField(ids.email)
       return
     }
     navigate({ to: '/sign-up/username' })
@@ -73,17 +85,31 @@ export function CreateStep() {
         </form.Field>
         <form.Field name="email" validators={rules.email}>
           {(field) => (
-            <FormField
-              id={ids.email}
-              label="Email"
-              type="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={field.state.value}
-              onChange={field.handleChange}
-              error={visibleError(field.state.meta.errors, attempted)}
-            />
+            <>
+              <FormField
+                id={ids.email}
+                label="Email"
+                type="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={field.state.value}
+                onChange={field.handleChange}
+                error={takenEmailError(field.state.value) ?? visibleError(field.state.meta.errors, attempted)}
+              />
+              {takenEmailError(field.state.value) ? (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    update({ recoveryEmail: takenEmail })
+                    navigate({ to: '/sign-in/trouble' })
+                  }}
+                >
+                  Reset password or find your username
+                </button>
+              ) : null}
+            </>
           )}
         </form.Field>
         <form.Field name="password" validators={rules.password}>

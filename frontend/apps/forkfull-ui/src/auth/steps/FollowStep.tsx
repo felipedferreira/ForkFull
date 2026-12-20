@@ -3,11 +3,13 @@ import { Navigate, useNavigate } from '@tanstack/react-router'
 import { useStore } from '@tanstack/react-form'
 import { useSession } from '../../session'
 import { accountService } from '../accountService'
+import { useCreateRequest } from '../createRequest'
 import { CUISINES } from '../cuisines'
 import { useSignUpForm } from '../signUpForm'
 import { handleFormatProblem } from '../validation'
 import styles from '../Auth.module.css'
-import { BackLink, NotConnectedNote, StepTitle } from './shared'
+import { BackLink, FormNote, PendingStatus, StepTitle, UNAVAILABLE_TEXT } from './shared'
+import { usePending } from './usePending'
 
 // Step 3 of sign-up. Route: /sign-up/feed. Needs the username step first.
 export function FollowStep() {
@@ -16,6 +18,11 @@ export function FollowStep() {
   const { completeSignIn } = useSession()
   const navigate = useNavigate()
   const [notice, setNotice] = useState<string>()
+  // Which button started the request.
+  const [pressed, setPressed] = useState<'finish' | 'skip'>('finish')
+  const { pending, run } = useCreateRequest()
+  // Whether this visit to the step is still on screen.
+  const { mounted } = usePending()
 
   if (!values.email || handleFormatProblem(values.handle) !== null) {
     return <Navigate to="/sign-up/username" replace />
@@ -26,16 +33,33 @@ export function FollowStep() {
       current.includes(cuisine) ? current.filter((item) => item !== cuisine) : [...current, cuisine],
     )
 
-  const finish = async () => {
-    const { firstName, lastName, email, handle, password, cuisines } = form.state.values
-    const name = `${firstName} ${lastName}`.trim() || handle
-    const result = await accountService.createAccount({ firstName, lastName, email, handle, password, cuisines })
-    if (result.ok) {
-      completeSignIn({ handle, name }, `Welcome to ForkFull, ${firstName || `@${handle}`}.`)
-      return
-    }
-    setNotice('Creating your account is not connected yet.')
-  }
+  const finish = (button: 'finish' | 'skip') =>
+    run(async () => {
+      setPressed(button)
+      setNotice(undefined)
+      const { firstName, lastName, email, handle, password, cuisines } = form.state.values
+      const name = `${firstName} ${lastName}`.trim() || handle
+      const result = await accountService.createAccount({ firstName, lastName, email, handle, password, cuisines })
+      if (result.ok) {
+        completeSignIn({ handle, name }, `Welcome to ForkFull, ${firstName || `@${handle}`}.`)
+        return
+      }
+      if (!mounted.current) return
+      // The step that owns the field shows the error.
+      if (result.reason === 'email-taken') {
+        form.setFieldValue('takenEmail', email)
+        void navigate({ to: '/sign-up' })
+        return
+      }
+      if (result.reason === 'handle-taken') {
+        form.setFieldValue('takenHandle', handle)
+        void navigate({ to: '/sign-up/username' })
+        return
+      }
+      setNotice(result.reason === 'unavailable' ? UNAVAILABLE_TEXT : 'Creating your account is not connected yet.')
+    })
+
+  const creating = 'Creating account…'
 
   return (
     <>
@@ -54,13 +78,14 @@ export function FollowStep() {
           </button>
         ))}
       </div>
-      {notice ? <NotConnectedNote text={notice} /> : null}
+      <PendingStatus text={pending ? creating : ''} />
+      <FormNote text={notice} />
       <div className={styles.row}>
-        <button type="button" className="btn primary" onClick={finish}>
-          See my feed
+        <button type="button" className="btn primary" aria-disabled={pending} onClick={() => finish('finish')}>
+          {pending && pressed === 'finish' ? creating : 'See my feed'}
         </button>
-        <button type="button" className="link" onClick={finish}>
-          Skip for now
+        <button type="button" className="link" aria-disabled={pending} onClick={() => finish('skip')}>
+          {pending && pressed === 'skip' ? creating : 'Skip for now'}
         </button>
       </div>
     </>

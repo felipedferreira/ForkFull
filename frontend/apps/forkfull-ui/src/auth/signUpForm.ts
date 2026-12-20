@@ -14,6 +14,9 @@ export interface SignUpValues {
   confirmPassword: string
   handle: string
   cuisines: string[]
+  // Values the server refused as already in use.
+  takenEmail: string
+  takenHandle: string
 }
 
 export type SignUpField = keyof SignUpValues
@@ -28,6 +31,8 @@ export function useSignUpFormState(initialEmail: string) {
       confirmPassword: '',
       handle: '',
       cuisines: [] as string[],
+      takenEmail: '',
+      takenHandle: '',
     } satisfies SignUpValues,
   })
 }

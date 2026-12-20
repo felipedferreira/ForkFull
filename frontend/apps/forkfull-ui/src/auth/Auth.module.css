@@ -91,6 +91,7 @@
 }
 
 .sub {
+  overflow-wrap: anywhere;
   margin: var(--space-3) 0 var(--space-6);
   color: var(--color-text-muted);
 }

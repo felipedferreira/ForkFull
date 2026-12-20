@@ -1,32 +1,36 @@
 # Tasks
 
+Status reflects the code on `feat/login-ui-shell` plus the uncommitted working tree. Items are checked
+only where the code shows the work; verification items stay open until they are run.
+
 ## 1. Routing setup
 
-- [x] 1.1 Add `react-router-dom` to `frontend/apps/forkfull-ui/package.json` and verify `bun install` succeeds and the lockfile updates
-- [ ] 1.2 Wrap the app in `BrowserRouter` in `src/main.tsx` and verify the app still renders the landing plate at `/`
-- [ ] 1.3 Register routes for `/`, `/sign-up`, `/sign-in`, `/recover/password`, `/recover/user-id`, `/reset-password`, and a catch-all not-found; verify each URL renders its page and an unknown path shows the not-found view with a link home
+- [x] 1.1 Add TanStack Router and TanStack Form to `frontend/apps/forkfull-ui`
+- [x] 1.2 Create the route tree in `src/router.tsx`, with `/` rendering the existing landing page
+- [x] 1.3 Register `/sign-in`, `/sign-in/trouble`, `/sign-up`, `/sign-up/username`, `/sign-up/feed`; unknown paths redirect to `/`
 
-## 2. Access service (mock)
+## 2. Account service
 
-- [x] 2.1 Define the `AuthClient` interface and discriminated result types in `src/auth/authClient.ts`; verify `bun run typecheck` passes
-- [x] 2.2 Implement the in-memory client with a module-level account store seeded with one demo account and simulated latency; verify signing in with the seeded credentials resolves success and a wrong password resolves a generic failure
-- [x] 2.3 Confirm no network calls are made from the client (no `fetch`/XHR); verify by code review and that the browser Network tab shows no requests on submit
+- [x] 2.1 Define `accountService` with `signIn`, `checkHandle`, `createAccount` and `requestRecovery`, each returning a discriminated result
+- [x] 2.2 Make every call report `not-connected` (or `unavailable`) with no demo account
+- [ ] 2.3 Remove the test hooks (`window.__calls`, `window.__r`, `window.__delay`) from `src/auth/accountService.ts`
+- [ ] 2.4 Confirm no network calls (no `fetch` or XHR) in the access code, by code review and a browser Network check
 
-## 3. Shared form primitives
+## 3. Shared form pieces
 
-- [ ] 3.1 Add `AuthLayout`, `FormField`, and `SubmitButton` (with pending state) under `src/auth/components/`, reusing the `.plate` styling; verify they render and the submit control disables/shows pending while a promise is in flight
-- [ ] 3.2 Add a `useAuthForm` helper covering required fields, email syntax, min password length, and password/confirm equality; verify invalid inputs block submit and show field-level messages
-- [ ] 3.3 Add any new shared styles to `src/index.css` (or a scoped stylesheet) and verify `bun run lint` passes
+- [x] 3.1 Add shared field, password, layout and status components (`FormField`, `PasswordField`, `StepTitle`, `FormNote`, `PendingStatus`, `BackLink`)
+- [x] 3.2 Add shared validation rules in `formRules.ts` and `validation.ts`: required fields, email, password length and common passwords, username format, password confirmation
+- [ ] 3.3 Run `bun run lint` and confirm the new styles pass
 
 ## 4. Pages
 
-- [ ] 4.1 Build the Sign up page (user ID, email, password, confirm) with success, invalid-field, mismatch, and user-ID-taken states and a link to `/sign-in`; verify each state is reachable in the browser
-- [ ] 4.2 Build the Sign in page (user ID, password) with success and one generic credential error, plus "Forgot password?" and "Forgot user ID?" links; verify success and error states and that links navigate correctly
-- [ ] 4.3 Build the Forgot password page (user ID) that always shows the generic confirmation and validates empty input; verify both states
-- [ ] 4.4 Build the Forgot user ID page (email) that always shows the generic confirmation and validates empty/malformed email; verify both states
-- [ ] 4.5 Build the Set new password page (new password + confirm) with success (link to `/sign-in`) and invalid/mismatch states; verify both states
+- [x] 4.1 Build the three sign-up steps (account, username, cuisines), with the email-taken and username-taken returns
+- [x] 4.2 Build the sign-in page with keep-me-signed-in, one generic credential error, and links to trouble and sign-up
+- [x] 4.3 Build the trouble signing in page with the generic confirmation and email validation
 
-## 5. Integration verification
+## 5. Verification
 
-- [ ] 5.1 Walk the full journey (register -> sign in with the new account -> recover) in the browser and confirm session-scoped state resets on full reload
-- [ ] 5.2 Run `bun run check` from `frontend/` and verify lint, typecheck, and build all pass
+- [ ] 5.1 Walk through sign-up, sign-in and trouble in the browser; confirm a reload returns sign-up to step one
+- [ ] 5.2 Check each step's errors and focus order, and the light and dark themes, at 320, 375, 768 and 1280px with no horizontal scroll
+- [ ] 5.3 Run `bun run check` from `frontend/` and confirm lint, typecheck and build pass
+- [ ] 5.4 Commit the uncommitted auth changes to `feat/login-ui-shell` once 2.3 is done

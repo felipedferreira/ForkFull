@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from '@tanstack/react-router'
 import { FormField } from '../components/FormField'
 import { accountService } from '../accountService'
 import { useAuthDraft } from '../authDraft'
 import { isValidEmail } from '../validation'
 import { focusField } from './formErrors'
-import { BackLink, NotConnectedNote, StepTitle } from './shared'
+import { BackLink, FormNote, PendingStatus, StepTitle, UNAVAILABLE_TEXT } from './shared'
+import { usePending } from './usePending'
 
 const EMAIL_ID = 'trouble-email'
 
@@ -15,26 +17,59 @@ export function TroubleStep() {
   const navigate = useNavigate()
   const [error, setError] = useState<string>()
   const [notice, setNotice] = useState<string>()
+  // The email a recovery message was requested for, once the request succeeds.
+  const [sentTo, setSentTo] = useState<string>()
+  const { pending, run, mounted } = usePending()
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    const email = draft.recoveryEmail.trim().toLowerCase()
-    if (!isValidEmail(email)) {
-      setError('Enter the email you signed up with.')
+    void run(async () => {
+      setNotice(undefined)
+      const email = draft.recoveryEmail.trim().toLowerCase()
+      if (!isValidEmail(email)) {
+        setError('Enter the email you signed up with.')
+        focusField(EMAIL_ID)
+        return
+      }
+      update({ recoveryEmail: email })
+      const result = await accountService.requestRecovery(email)
+      if (!mounted.current) return
+      if (result.ok) {
+        flushSync(() => setSentTo(email))
+        document.querySelector<HTMLElement>('main h2')?.focus()
+        return
+      }
+      setNotice(result.reason === 'unavailable' ? UNAVAILABLE_TEXT : 'Password recovery is not connected yet.')
       focusField(EMAIL_ID)
-      return
-    }
-    update({ recoveryEmail: email })
-    const result = await accountService.requestRecovery(email)
-    if (!result.ok) {
-      setNotice('Password recovery is not connected yet.')
-      focusField(EMAIL_ID)
-    }
+    })
+  }
+
+  const editEmail = () => {
+    flushSync(() => setSentTo(undefined))
+    focusField(EMAIL_ID)
+  }
+
+  const back = <BackLink label="Back to sign in" onClick={() => navigate({ to: '/sign-in' })} />
+
+  if (sentTo) {
+    return (
+      <>
+        {back}
+        <StepTitle
+          key="sent"
+          title="Check your email"
+          subtitle={`If an account uses ${sentTo}, we've sent it your username and a link to reset your password. It can take a few minutes. Check your spam folder too.`}
+        />
+        <button type="button" className="link" onClick={editEmail}>
+          Use a different email
+        </button>
+      </>
+    )
   }
 
   return (
     <>
-      <BackLink label="Back to sign in" onClick={() => navigate({ to: '/sign-in' })} />
+      {back}
       <StepTitle
         title="Trouble signing in?"
         subtitle="Enter the email you signed up with. One message brings your username and a link to reset your password."
@@ -54,11 +89,12 @@ export function TroubleStep() {
           }}
           error={error}
         />
-        <button type="submit" className="btn primary block">
-          Send help
+        <button type="submit" className="btn primary block" aria-disabled={pending}>
+          {pending ? 'Sending…' : 'Send help'}
         </button>
       </form>
-      {notice ? <NotConnectedNote text={notice} /> : null}
+      <PendingStatus text={pending ? 'Sending…' : ''} />
+      <FormNote text={notice} />
     </>
   )
 }

@@ -9,7 +9,8 @@ import { firstInvalid, visibleError } from '../formRules'
 import { useSignInForm, signInRules, type SignInField } from '../signInForm'
 import styles from '../Auth.module.css'
 import { focusField } from './formErrors'
-import { NotConnectedNote, StepTitle } from './shared'
+import { FormNote, PendingStatus, StepTitle, UNAVAILABLE_TEXT } from './shared'
+import { usePending } from './usePending'
 
 const STEP_FIELDS: readonly SignInField[] = ['ident', 'password']
 const ids: Record<'ident' | 'password', string> = { ident: 'signin-ident', password: 'signin-password' }
@@ -22,6 +23,7 @@ export function IdentifyStep() {
   const navigate = useNavigate()
   const [attempted, setAttempted] = useState(false)
   const [notice, setNotice] = useState<string>()
+  const { pending, run, mounted } = usePending()
 
   // The recovery and sign-up pages start from what was typed here.
   const goToTrouble = () => {
@@ -36,25 +38,36 @@ export function IdentifyStep() {
     navigate({ to: '/sign-up' })
   }
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    setAttempted(true)
-    form.setFieldValue('ident', form.getFieldValue('ident').trim())
+    void run(async () => {
+      setAttempted(true)
+      setNotice(undefined)
+      form.setFieldValue('ident', form.getFieldValue('ident').trim())
 
-    const invalid = await firstInvalid(STEP_FIELDS, (field) => form.validateField(field, 'submit'))
-    if (invalid) {
-      focusField(ids[invalid as keyof typeof ids])
-      return
-    }
+      const invalid = await firstInvalid(STEP_FIELDS, (field) => form.validateField(field, 'submit'))
+      if (invalid) {
+        focusField(ids[invalid as keyof typeof ids])
+        return
+      }
 
-    const { ident, password } = form.state.values
-    const result = await accountService.signIn(ident, password)
-    if (result.ok) {
-      completeSignIn(result.user, `Signed in as @${result.user.handle}.`)
-      return
-    }
-    setNotice('Sign-in is not connected yet.')
-    focusField(ids.password)
+      const { ident, password, keepSignedIn } = form.state.values
+      const result = await accountService.signIn(ident, password, keepSignedIn)
+      if (result.ok) {
+        completeSignIn(result.user, `Signed in as @${result.user.handle}.`)
+        return
+      }
+      if (!mounted.current) return
+      setNotice(
+        {
+          'not-connected': 'Sign-in is not connected yet.',
+          'invalid-credentials':
+            "That email or username and password don't match. Try again, or use Trouble signing in?",
+          unavailable: UNAVAILABLE_TEXT,
+        }[result.reason],
+      )
+      focusField(ids.password)
+    })
   }
 
   return (
@@ -100,11 +113,12 @@ export function IdentifyStep() {
             </label>
           )}
         </form.Field>
-        <button type="submit" className="btn primary block">
-          Sign in
+        <button type="submit" className="btn primary block" aria-disabled={pending}>
+          {pending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
-      {notice ? <NotConnectedNote text={notice} /> : null}
+      <PendingStatus text={pending ? 'Signing in…' : ''} />
+      <FormNote text={notice} />
       <div className={styles.row}>
         <button type="button" className="link" onClick={goToTrouble}>
           Trouble signing in?

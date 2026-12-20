@@ -286,6 +286,11 @@ img {
   text-underline-offset: 3px;
 }
 
+.link[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .link:hover {
   text-decoration-thickness: 2px;
 }

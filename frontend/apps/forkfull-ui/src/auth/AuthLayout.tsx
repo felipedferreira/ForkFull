@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Outlet, useLocation, useNavigate } from '@tanstack/react-router'
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { ThemeToggle } from '../components/ThemeToggle'
 import noodleBowl from '../assets/noodle-bowl.svg'
 import { AuthDraftContext, useAuthDraftState } from './authDraft'
@@ -10,17 +10,21 @@ import styles from './Auth.module.css'
 // moving between steps.
 export function AuthLayout() {
   const store = useAuthDraftState()
-  const pathname = useLocation({ select: (location) => location.pathname })
+  // The resolved path changes once the new step is on screen; the location changes before that.
+  const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname })
   const navigate = useNavigate()
   const mainRef = useRef<HTMLElement>(null)
 
-  // On every step change, go to the top and focus the first field,
+  // On every step change, go to the top and focus the first invalid or first field,
   // or the heading when the step has no field.
   useEffect(() => {
     window.scrollTo(0, 0)
     const main = mainRef.current
     if (!main) return
-    const field = main.querySelector<HTMLElement>("input:not([type='checkbox'])")
+    // A field that arrives with an error comes first.
+    const field =
+      main.querySelector<HTMLElement>("input[aria-invalid='true']") ??
+      main.querySelector<HTMLElement>("input:not([type='checkbox'])")
     ;(field ?? main.querySelector<HTMLElement>('h2'))?.focus()
   }, [pathname])
 
