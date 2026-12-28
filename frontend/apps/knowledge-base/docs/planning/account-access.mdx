@@ -1,0 +1,51 @@
+---
+title: Account access build order
+sidebar_label: Account access
+sidebar_position: 1
+hide_table_of_contents: true
+---
+
+import BuildOrder from '@site/src/components/BuildOrder';
+
+The order for the [Authentication milestone](https://github.com/felipedferreira/ForkFull/milestone/1),
+as of December 27, 2026. The issues call these slices 1 to 5. The phases and waves are a grouping of
+their "Build order" notes, not labels on GitHub. See the
+[authentication overview](../authentication/overview.md) for what exists today.
+
+An arrow points from work to what comes after it. Drag to pan; zoom with the buttons.
+
+<BuildOrder />
+
+## The order
+
+| Wave | Issue | What it is | Waits for |
+|---|---|---|---|
+| Done | [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Sign-in screens, built in pull requests #10 and #13 | |
+| 1 | [#12](https://github.com/felipedferreira/ForkFull/issues/12) | Slice 1: Identity in the `Accounts` module | Nothing |
+| 2 | [#2](https://github.com/felipedferreira/ForkFull/issues/2) | Slice 2: register, username check and the optional profile | #12 |
+| 3 | [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Slice 3: sign-in and sign-out | #12, #2 |
+| 3 | [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Slice 4: email verification and password recovery | #12, #2 |
+| 4 | [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Slice 5: connect the screens to the API | #2, #3, #4 |
+
+Slices 3 and 4 do not block each other. Each screen in slice 5 can land as its endpoint does.
+
+## Outside the waves
+
+| Issue | What it is | When |
+|---|---|---|
+| [#11](https://github.com/felipedferreira/ForkFull/issues/11) | Check the screens and build "Set a new password", which the reset link in slice 4 opens | Can start now |
+| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server | Parked until a mobile app or third-party client needs tokens |
+| [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA | Later |
+
+## Open before starting
+
+- **Signing in on registration:** the app expects a successful registration to sign the cook in, but
+  cookie sign-in is slice 3, one slice later.
+- **Order lives in issue text:** GitHub has no "blocked by" links between these issues, and #7 is
+  recorded as a sub-issue of #2.
+- **Milestone:** #11 and #12 are not in it.
+
+## Keeping this page current
+
+The diagram's data is in `frontend/apps/knowledge-base/src/components/BuildOrder/plan.ts`. When an
+issue changes, update it and the tables here.
