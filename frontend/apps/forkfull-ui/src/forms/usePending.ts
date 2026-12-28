@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 // Runs one request at a time. The ref blocks a second click before React
-// re-renders. `mounted` tells a step whether the person is still on it.
+// re-renders. `mounted` tells a page whether the person is still on it.
 export function usePending() {
   const [pending, setPending] = useState(false)
   const locked = useRef(false)

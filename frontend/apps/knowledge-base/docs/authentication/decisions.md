@@ -10,7 +10,7 @@ deleting it.
 ## Decided
 
 Taken from the code, [pull request #10](https://github.com/felipedferreira/ForkFull/pull/10) and
-the issues, as of December 20, 2026. A reason is given only where one was recorded or follows
+the issues, last checked December 27, 2026. A reason is given only where one was recorded or follows
 directly from the behavior.
 
 ### Scope and structure
@@ -22,7 +22,7 @@ directly from the behavior.
 | All account calls go through `accountService` | One boundary between the screens and the backend |
 | Actions without a backend say "not connected"; no demo account or fake data | No screen pretends an action worked |
 | Social sign-in and MFA come later | [Issue #6](https://github.com/felipedferreira/ForkFull/issues/6) |
-| A new account is not fully active until its email is confirmed (planned) | [Issue #8](https://github.com/felipedferreira/ForkFull/issues/8) |
+| A new account is not fully active until its email is confirmed (planned) | [Issue #4](https://github.com/felipedferreira/ForkFull/issues/4) |
 
 ### Sign-in and recovery
 
@@ -31,32 +31,79 @@ directly from the behavior.
 | Sign in with email **or** username, plus password, on one screen | |
 | One message for wrong credentials | Does not reveal which part was wrong |
 | Recovery shows the same confirmation for any email | Does not reveal whether an account exists |
-| "Keep me signed in on this device" is offered and on by default | |
+| "Keep me logged in" is offered and on by default | |
+| The screens say "Log in" and "Log out", while the URLs stay `/sign-in` | |
 | One recovery flow by email: a single message brings the username and a password reset link | Covers a forgotten username and password together |
 
 ### Sign-up
 
 | Decision | Reason |
 |---|---|
-| Three steps: account, username, cuisines | |
+| One page: email, username and password. Decided December 26, 2026 | Fewer fields before a cook has an account |
+| Display name and cuisines come after the account exists, and can be skipped | Neither is needed to start |
+| No confirm-password field; the password can be shown instead | One field less, and typos can still be caught |
 | The username is the cook's public address, `forkfull.com/<username>`, and also signs them in | |
-| Cuisines are optional | |
+| App addresses and official-sounding names cannot be usernames | A public page must never clash with an app page |
 | A failed username check does not block sign-up | Creating the account is what finally decides |
 | Sign-up says when an email is already registered | The cook needs to know why the account was not created. See the open question on enumeration |
 | Passwords need 8 characters and must not be common; no character-type rules | |
+
+### Look
+
+| Decision | Reason |
+|---|---|
+| Enamel kitchenware for the whole app: white, deep teal and food photos. Approved December 26, 2026 | Warmth comes from food and people, not from characters |
+| Light: white pages, teal main button and links | The food photos stand out |
+| Dark: deep teal pages, pale teal main button and links | Its own palette, still recognizably the same product |
+| Saffron only as a small accent, such as the line under a chosen category | Large yellow areas made the app look childish |
+| Besley for headlines, Libre Franklin for everything else | Sturdy and grown-up, like old food packaging |
+| Flat buttons, thin borders, small corners, straight photos | Calm, and the food gets the attention |
+| Every account page has a food photo beside the form, or above it on phones | One look from the landing page to the last step |
+| Red is used only for errors, with an icon and words | The main button can't be mistaken for one |
+
+The landing and log-in screens are on the [design canvas](https://claude.ai/artifact/9yQQVML751YZQo1hbdhbGc),
+which is private to its owner. The exact colors are in `src/index.css`.
 
 ### Frontend
 
 | Decision | Reason |
 |---|---|
-| Each step is its own URL | Back, forward and reload work |
-| TanStack Router for routes, TanStack Form for forms | |
+| Each screen is its own URL | Back, forward and reload work |
+| TanStack Router for routes, TanStack Form for forms | Both come from the same family, so they fit together |
+| Radix Themes for controls, in ForkFull's own colors and fonts | Less of our own code to keep accessible |
+| Radix Primitives for the toast and the cuisine choices | Radix Themes has neither |
+| Radix's own form and password field are not used | The form brings its own validation, which TanStack Form already does. The password field is still marked unstable |
 | Failed requests show a message and keep what was typed; buttons ignore a second click | |
 | One form per flow, kept in memory only | Passwords and drafts are never written to browser storage |
-| Errors appear after the first attempt to continue, then update while typing | |
+| Errors appear after the first attempt to continue, then update while typing. A username that can't be used is flagged while typing | |
 | Accessibility target is WCAG 2.2 AA | Project design rule |
 
 ## Replaced
+
+### Earlier looks
+
+| Earlier look | Why it was replaced |
+|---|---|
+| Tomato red in light mode, green in dark mode, with Bricolage Grotesque and Figtree | The red button looked like an error, and the two modes looked like different products |
+| Saffron with brown links and a brown dark mode, on the account screens only | The brown was disliked, and it didn't match the landing page |
+| Saffron header and raised button, a cooking pot character with moods, and Nunito, on every page | It looked childish |
+
+### Hand-made controls
+
+Replaced on December 27, 2026. The buttons, links, chips, toast and message icons were our own
+components. They are now Radix's.
+
+### Three-step sign-up
+
+Replaced on December 26, 2026.
+
+| Earlier decision | Now |
+|---|---|
+| Three steps: account, username, cuisines | One page, then an optional profile |
+| Sign-up asks for first name, last name and a password confirmation | Email, username and password only |
+| Cuisines are picked before the account is created | After it is created |
+
+### First OpenSpec plan
 
 The first version of the OpenSpec change `add-account-access-pages` was written before the
 prototype. These are the plans it held that no longer apply.
@@ -67,17 +114,22 @@ prototype. These are the plans it held that no longer apply.
 | Separate "forgot password" and "forgot user ID" pages | One "Trouble signing in?" page |
 | React Router and no form library | TanStack Router and TanStack Form |
 | An in-memory fake service with a demo account | A service that reports "not connected" |
-| Sign-up collects user ID, email and password | Also first name, last name and cuisines |
+| Sign-up collects user ID, email and password | Also first name, last name and cuisines (itself replaced, see above) |
 
 ## Open
 
-- **Sessions:** cookies or tokens, how long they last, how they are refreshed and revoked, and what
-  "Keep me signed in" changes ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
-- **Password storage:** hashing, and whether to use ASP.NET Core Identity.
+- **Sessions:** cookie sign-in is planned. Lifetime, expiry, cookie flags and what "Keep me logged
+  in" changes are still open ([issue #3](https://github.com/felipedferreira/ForkFull/issues/3)).
+  Tokens are parked ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
+- **Password storage:** ASP.NET Core Identity is planned; lockout settings are still open
+  ([issue #12](https://github.com/felipedferreira/ForkFull/issues/12)).
 - **Abuse protection:** rate limits and lockout for sign-in, recovery and the username check.
 - **Account enumeration:** recovery does not reveal whether an email is registered, but sign-up
   does. Accept that with rate limiting, or change sign-up to rely on email verification.
-- **Reset link:** there is no screen yet for setting a new password.
-- **Data ownership:** sign-up collects names and cuisines. Decide whether `Accounts` or `Profiles`
-  stores them.
+- **Reset link:** the screen for setting a new password is designed but not built. How long a link
+  lasts is not decided.
+- **Public page addresses:** `/<username>` or `/@<username>`. With `@`, a username could never match an
+  app address, and the reserved list would only need the official-sounding names.
+- **Data ownership:** the optional profile step collects a display name and cuisines. Decide
+  whether `Accounts` or `Profiles` stores them.
 - **Unverified accounts:** what a cook can do before confirming their email.

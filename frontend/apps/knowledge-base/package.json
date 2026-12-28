@@ -12,6 +12,8 @@
     "serve": "docusaurus serve --port 4631",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
+    "lint": "bunx --bun oxlint",
+    "lint:fix": "bun ../../scripts/lint-fix.ts",
     "typecheck": "tsc"
   },
   "dependencies": {

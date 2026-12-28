@@ -9,12 +9,12 @@ has been settled and what is still open.
 
 ## Status
 
-As of December 20, 2026, only the screens exist, in
-[pull request #10](https://github.com/felipedferreira/ForkFull/pull/10) (not yet merged).
+As of December 26, 2026, only the screens exist. The confirm-email and reset-password screens are
+designed but not built.
 
 | Part | State |
 |---|---|
-| Sign-in, sign-up and recovery screens | Built |
+| Sign-up, welcome, log-in and recovery screens | Built |
 | Client-side validation | Built |
 | Accounts API, database, password storage | Not started |
 | Sessions and tokens | Not designed |
@@ -26,24 +26,25 @@ Every account action reports "not connected", so no screen pretends that somethi
 
 | URL | Screen |
 |---|---|
-| `/sign-in` | Email or username, password, "Keep me signed in on this device" |
-| `/sign-in/trouble` | Recovery: enter the sign-up email |
-| `/sign-up` | Step 1: first name, last name, email, password and confirmation |
-| `/sign-up/username` | Step 2: claim a username |
-| `/sign-up/feed` | Step 3: pick cuisines, or skip |
+| `/sign-up` | Email, username and password |
+| `/welcome` | Once the account exists: the cook's public address, an optional name and optional cuisines |
+| `/sign-in` | Email or username, password, "Keep me logged in" |
+| `/sign-in/trouble` | Forgotten password or username: enter the sign-up email |
 
 ```mermaid
 flowchart LR
-    SignIn["/sign-in"] --> Trouble["/sign-in/trouble"]
-    SignIn --> Create["/sign-up"]
-    Create --> Username["/sign-up/username"]
-    Username --> Feed["/sign-up/feed"]
-    Feed -->|account created| Home["/"]
-    SignIn -->|signed in| Home
+    LogIn["/sign-in"] --> Trouble["/sign-in/trouble"]
+    Trouble -->|back| LogIn
+    LogIn --> SignUp["/sign-up"]
+    SignUp -->|have an account| LogIn
+    SignUp -->|account created| Welcome["/welcome"]
+    Welcome -->|save or skip| Home["/"]
+    LogIn -->|logged in| Home
+    Home -->|log out| LogIn
 ```
 
-The account is created at the end of step 3, in one request. Opening a later step without the
-earlier ones, for example after a reload, goes back to an earlier step.
+`/welcome` needs a logged-in cook; anyone else goes to `/sign-in`. A logged-in cook who opens
+`/sign-in` or `/sign-up` goes to `/`. Until there are real sessions, a reload logs the cook out.
 
 ## Rules the screens enforce
 
@@ -51,16 +52,15 @@ These run in the browser only. The API must enforce its own.
 
 | Field | Rule |
 |---|---|
-| First and last name | Required |
 | Email | Looks like `name@domain.tld`; trimmed and lowercased at sign-up and recovery |
 | Password | At least 8 characters and not on a short list of common passwords. No required character types |
-| Confirm password | Matches the password |
-| Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number |
+| Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number. Not on the reserved list |
 
-The password strength meter is advice only. It never blocks a password that meets the rule.
+The reserved list, in `auth/reservedHandles.ts`, holds app addresses and official-sounding names.
+Add every new top-level address to it.
 
-At sign-in, anything containing `@` is checked as an email. Anything else is taken as a username.
-The sign-in value is trimmed but not lowercased, so the API should match both without regard to case.
+At log-in, anything containing `@` is checked as an email. Anything else is taken as a username.
+The log-in value is trimmed but not lowercased, so the API should match both without regard to case.
 
 ## Where the code is
 
@@ -69,10 +69,15 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | File | What it holds |
 |---|---|
 | `router.tsx` | The routes |
-| `auth/accountService.ts` | The boundary with the backend: sign in, check username, create account, request recovery |
+| `auth/accountService.ts` | The boundary with the backend: log in, check username, create account, save profile, request recovery |
 | `auth/signInForm.ts`, `auth/signUpForm.ts` | Form values and field rules |
 | `auth/validation.ts` | Email, password and username rules |
-| `session.ts`, `App.tsx` | Who is signed in, held in memory |
+| `auth/pages/`, `auth/components/` | The account pages and the frame they share |
+| `components/` | Controls for any page that add to Radix: fields, the submit button, form errors, avatars and the theme switch |
+| `forms/` | Helpers for any form: submit it, run one request at a time, and move focus to a field |
+| `session.ts`, `App.tsx` | Who is logged in, held in memory |
+| `index.css` | The colors and type of the whole app, light and dark |
+| `theme/radix.css` | Makes Radix look like ForkFull |
 
 On the backend, the `Accounts` module owns sign-up and login. It has no code yet. See the
 [architecture doc](../architecture.md).
@@ -84,31 +89,35 @@ as `unavailable` instead of throwing.
 
 | Call | Success | Refusals |
 |---|---|---|
-| `signIn(identifier, password, keepSignedIn)` | The signed-in cook | `invalid-credentials` |
-| `checkHandle(username)` | Whether it is available | |
-| `createAccount(account)` | | `email-taken`, `handle-taken` |
+| `signIn(identifier, password, keepSignedIn)` | The logged-in cook | `invalid-credentials` |
+| `checkHandle(username)` | Whether it is available, with suggestions if not | |
+| `createAccount(account)` | The account exists and the cook is logged in | `email-taken`, `handle-taken` with suggestions |
+| `saveProfile(profile)` | The name and cuisines are saved | |
 | `requestRecovery(email)` | The same whether or not an account uses the email | |
 
 While a request runs, its button shows what is happening and ignores further clicks. A taken email
-or username sends the cook back to the step that holds it. If the username check itself fails, the
-cook can continue, because creating the account is what finally decides.
+or username is shown on its field. If the username check itself fails, the cook can continue, because
+creating the account is what finally decides.
 
 ## Known gaps
 
-- **Username suggestions:** [issue #9](https://github.com/felipedferreira/ForkFull/issues/9) lists
-  suggestions when a name is taken. There are none.
-- **Terms and Privacy Policy:** sign-in says the cook agrees to them, but there are no links or
+- **Username suggestions:** the screen shows them, but the API has to come up with them
+  ([issue #2](https://github.com/felipedferreira/ForkFull/issues/2)).
+- **Cuisines:** they are collected but not used yet. The design uses them to suggest cooks on home.
+- **Terms and Privacy Policy:** sign-up says the cook agrees to them, but there are no links or
   documents.
 
 ## Related issues
 
 | Issue | Covers |
 |---|---|
-| [#2](https://github.com/felipedferreira/ForkFull/issues/2) | Register |
-| [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Login and logout |
-| [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Password recovery |
-| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Sessions and tokens |
+| [#12](https://github.com/felipedferreira/ForkFull/issues/12) | Build step 1: Identity in the `Accounts` module |
+| [#2](https://github.com/felipedferreira/ForkFull/issues/2) | Build step 2: register and username check |
+| [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Build step 3: sign-in and sign-out |
+| [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Build step 4: email verification and password recovery |
+| [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Build step 5: connect the screens to the API |
+| [#11](https://github.com/felipedferreira/ForkFull/issues/11) | Remaining screen checks and gaps |
+| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server (parked) |
 | [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA |
-| [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Registration form and validation |
-| [#8](https://github.com/felipedferreira/ForkFull/issues/8) | Email verification |
-| [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Login page UI shell |
+| [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Login page UI shell (closed) |
+| [#8](https://github.com/felipedferreira/ForkFull/issues/8) | Email verification (closed, now part of #4) |

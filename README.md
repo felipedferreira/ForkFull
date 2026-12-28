@@ -9,7 +9,7 @@ follow other cooks, and see their new recipes in your feed.
 ## Tech stack
 
 - **Backend:** ASP.NET Core on .NET 10, organized as a modular monolith with ports and adapters
-- **Frontend:** React, TypeScript and Vite
+- **Frontend:** React, TypeScript and Vite, with TanStack Router and TanStack Form
 - **Knowledge base:** Docusaurus
 
 ## Prerequisites
@@ -43,7 +43,8 @@ bun run dev
 
 The web app runs at http://localhost:4620.
 
-To lint, type check and build both frontend apps, run `bun run check` from `frontend/`.
+To lint, type check, test and build the frontend apps, run `bun run check` from `frontend/`.
+`bun run lint:fix` fixes the lint problems that can be fixed safely. The tests need Node.js 22.12 or newer.
 
 ### Knowledge base
 

@@ -1,0 +1,394 @@
+/* The landing page. Colors, type and shared controls come from src/index.css. */
+
+/* Lines content up with the page edge while photos and tints reach the window edge. */
+.top,
+.wrap,
+.footer {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Avatar and handle read as one name tag, set apart from the 44px toggle. */
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: var(--space-2);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.heading h2 {
+  font-size: var(--text-heading);
+  line-height: 1.15;
+}
+
+.heading p {
+  max-width: 72ch;
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+/* Opening: the photo comes first on phones and sits on the right from 900px. */
+
+.hero {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--page-gutter) var(--space-8);
+}
+
+.intro h1 {
+  font-size: var(--text-hero);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.intro p {
+  max-width: 38ch;
+  color: var(--color-text-muted);
+  font-size: clamp(1.125rem, 1.8vw, 1.25rem);
+}
+
+.heroPhoto {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.heroPhoto img {
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+  object-position: 50% 76%;
+}
+
+.heroPhoto figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-5);
+  padding: var(--space-4) var(--page-gutter);
+  background: var(--color-band);
+  color: var(--color-on-band);
+}
+
+.heroPhoto b {
+  font-weight: 600;
+}
+
+.heroPhoto span {
+  color: var(--color-band-muted);
+}
+
+/* An example of a cook's page */
+
+.tinted {
+  background: var(--color-tint);
+}
+
+.wrap {
+  padding-block: var(--space-8);
+}
+
+.sample {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+
+.cook {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.cookName {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  list-style: none;
+}
+
+.categories li {
+  padding: var(--space-2) 0;
+}
+
+.categories li:first-child {
+  border-bottom: 3px solid var(--color-mark);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.recipes img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.recipeName {
+  margin-top: var(--space-3);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* A recipe */
+
+.cooking {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.cookingPhoto {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  object-position: 50% 32%;
+  border-radius: var(--radius-sm);
+}
+
+.recipe {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.recipe h3 {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  letter-spacing: 0;
+}
+
+.ingredients,
+.steps {
+  padding: 0;
+  list-style: none;
+}
+
+.ingredients li {
+  display: flex;
+  gap: var(--space-4);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ingredients b {
+  flex: none;
+  width: 6.75rem;
+  font-weight: 600;
+}
+
+.steps {
+  display: grid;
+  gap: 14px;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  gap: var(--space-4);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 24px;
+  color: var(--color-link);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* The closing band */
+
+.band {
+  background: var(--color-band);
+  color: var(--color-on-band);
+}
+
+.band p {
+  color: var(--color-band-muted);
+}
+
+.bandInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5) var(--space-6);
+}
+
+.band a.bandButton {
+  background: var(--color-band-button);
+  color: var(--color-on-band-button);
+}
+
+.band a.bandButton:hover {
+  background: var(--color-band-button-hover);
+}
+
+.band a.bandButton:focus-visible {
+  outline-color: var(--color-on-band);
+}
+
+.footer {
+  padding-block: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+/* On phones: one row of categories that runs off the edge, and no photo twice in a row. */
+@media (max-width: 699px) {
+  .categories {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .recipes li:first-child,
+  .cookingPhoto {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .handle {
+    display: none;
+  }
+
+  .introButton,
+  .bandButton {
+    width: 100%;
+  }
+}
+
+/* From tablets up, the bar stays on screen. The height rule leaves out phones held sideways.
+   It spans the window, so the page doesn't show beside it, and its content stays on the page edge. */
+@media (min-width: 700px) and (min-height: 500px) {
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    max-width: none;
+    padding-inline: max(var(--page-gutter), calc(50% - var(--page-max) / 2 + var(--page-gutter)));
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  /* Keeps a button reached with the keyboard from landing under the bar. */
+  :root:has(.top) {
+    scroll-padding-top: calc(var(--control-sm) + var(--space-6));
+  }
+}
+
+@media (min-width: 700px) {
+  .sample {
+    gap: var(--space-5);
+    padding: var(--space-6);
+  }
+}
+
+@media (min-width: 900px) {
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(640px, auto);
+  }
+
+  /* Percentages here are of the column, which is half the window, so the text starts
+     where the rest of the page does however wide the window is. */
+  .intro {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    padding: var(--space-9) var(--space-7) var(--space-9)
+      max(var(--page-gutter), calc(100% - var(--page-max) / 2 + var(--page-gutter)));
+  }
+
+  /* Fills the row without its own height making the row taller. */
+  .heroPhoto {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .heroPhoto img {
+    flex: 1;
+    height: 0;
+    min-height: 0;
+    object-position: 50% 70%;
+  }
+
+  .heroPhoto figcaption {
+    padding-inline: var(--space-5);
+  }
+
+  .wrap {
+    padding-block: var(--section-space);
+  }
+
+  .cooking {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-9);
+    align-items: center;
+  }
+
+  .cookingPhoto {
+    height: 640px;
+    object-position: 50% 50%;
+  }
+
+  .bandInner {
+    padding-block: var(--space-9);
+  }
+}

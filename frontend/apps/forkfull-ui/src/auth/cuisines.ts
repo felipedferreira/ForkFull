@@ -1,4 +1,4 @@
-// The cuisines offered on the "Stock your feed" step.
+// The cuisines offered on the welcome page.
 export const CUISINES = [
   'Brazilian',
   'West African',

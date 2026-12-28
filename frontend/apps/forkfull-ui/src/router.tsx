@@ -1,17 +1,14 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from '@tanstack/react-router'
+
 import { AuthLayout } from './auth/AuthLayout'
-import { CreateStep } from './auth/steps/CreateStep'
-import { FollowStep } from './auth/steps/FollowStep'
-import { HandleStep } from './auth/steps/HandleStep'
-import { IdentifyStep } from './auth/steps/IdentifyStep'
-import { TroubleStep } from './auth/steps/TroubleStep'
-import { SignInLayout } from './auth/SignInLayout'
-import { SignUpLayout } from './auth/SignUpLayout'
+import { LogInPage } from './auth/pages/LogInPage'
+import { SignUpPage } from './auth/pages/SignUpPage'
+import { TroublePage } from './auth/pages/TroublePage'
+import { WelcomePage } from './auth/pages/WelcomePage'
 import { Home } from './Home'
 
-// Every page is a URL. The sign-in pages share one layout (AuthLayout).
-// The sign-up pages share one more layout (SignUpLayout), which owns the
-// sign-up form for all three steps.
+// Every page is a URL. The account pages share one layout (AuthLayout).
+// A new top-level address must also be added to auth/reservedHandles.ts.
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
   notFoundComponent: () => <Navigate to="/" replace />,
@@ -20,23 +17,14 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home })
 
 const authRoute = createRoute({ getParentRoute: () => rootRoute, id: 'auth', component: AuthLayout })
-
-const signInLayoutRoute = createRoute({ getParentRoute: () => authRoute, id: 'sign-in-form', component: SignInLayout })
-const signInRoute = createRoute({ getParentRoute: () => signInLayoutRoute, path: '/sign-in', component: IdentifyStep })
-const troubleRoute = createRoute({ getParentRoute: () => authRoute, path: '/sign-in/trouble', component: TroubleStep })
-
-const signUpRoute = createRoute({ getParentRoute: () => authRoute, id: 'sign-up', component: SignUpLayout })
-const createRouteStep = createRoute({ getParentRoute: () => signUpRoute, path: '/sign-up', component: CreateStep })
-const handleRoute = createRoute({ getParentRoute: () => signUpRoute, path: '/sign-up/username', component: HandleStep })
-const followRoute = createRoute({ getParentRoute: () => signUpRoute, path: '/sign-up/feed', component: FollowStep })
+const signInRoute = createRoute({ getParentRoute: () => authRoute, path: '/sign-in', component: LogInPage })
+const troubleRoute = createRoute({ getParentRoute: () => authRoute, path: '/sign-in/trouble', component: TroublePage })
+const signUpRoute = createRoute({ getParentRoute: () => authRoute, path: '/sign-up', component: SignUpPage })
+const welcomeRoute = createRoute({ getParentRoute: () => authRoute, path: '/welcome', component: WelcomePage })
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
-  authRoute.addChildren([
-    signInLayoutRoute.addChildren([signInRoute]),
-    troubleRoute,
-    signUpRoute.addChildren([createRouteStep, handleRoute, followRoute]),
-  ]),
+  authRoute.addChildren([signInRoute, troubleRoute, signUpRoute, welcomeRoute]),
 ])
 
 export const router = createRouter({ routeTree })

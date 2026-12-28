@@ -1,29 +1,22 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
-// Values that must move between the sign-in, account and recovery pages.
-// Each page's own form holds the rest (see signInForm.ts and signUpForm.ts).
-// The draft is kept in memory only, so a page reload starts over.
-export interface AuthDraft {
-  email: string
-  recoveryEmail: string
-}
-
-const emptyDraft = (): AuthDraft => ({
-  email: '',
-  recoveryEmail: '',
-})
-
+// The email that moves between the log-in, sign-up and recovery pages, so nobody
+// types it twice. It is kept in memory only, so a page reload starts over.
 export interface AuthDraftStore {
-  draft: AuthDraft
-  update: (changes: Partial<AuthDraft>) => void
+  email: string
+  // Remembers the value if it could be an email; a username is ignored.
+  carryEmail: (value: string) => void
 }
 
 export function useAuthDraftState(): AuthDraftStore {
-  const [draft, setDraft] = useState<AuthDraft>(emptyDraft)
+  const [email, setEmail] = useState('')
 
-  const update = useCallback((changes: Partial<AuthDraft>) => setDraft((prev) => ({ ...prev, ...changes })), [])
+  const carryEmail = useCallback((value: string) => {
+    const next = value.trim().toLowerCase()
+    if (next.includes('@')) setEmail(next)
+  }, [])
 
-  return useMemo(() => ({ draft, update }), [draft, update])
+  return useMemo(() => ({ email, carryEmail }), [email, carryEmail])
 }
 
 export const AuthDraftContext = createContext<AuthDraftStore | null>(null)
