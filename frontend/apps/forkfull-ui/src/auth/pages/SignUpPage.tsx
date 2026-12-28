@@ -1,155 +1,225 @@
-import { useState, type FormEvent } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { Button, Link } from '@radix-ui/themes'
 import { useStore } from '@tanstack/react-form'
-import { FormField } from '../components/FormField'
-import { PasswordField } from '../components/PasswordField'
-import { useAuthDraft } from '../authDraft'
-import { visibleError } from '../formRules'
-import { confirmProblem, rules, useSignUpForm, validateFields, type SignUpField } from '../signUpForm'
-import styles from '../Auth.module.css'
-import { focusField } from './formErrors'
-import { BackLink, StepTitle } from './shared'
+import { Navigate, Link as RouterLink } from '@tanstack/react-router'
+import { type FormEvent, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
-const STEP_FIELDS: readonly SignUpField[] = ['firstName', 'lastName', 'email', 'password', 'confirmPassword']
-const ids: Record<'firstName' | 'lastName' | 'email' | 'password' | 'confirmPassword', string> = {
-  firstName: 'create-first-name',
-  lastName: 'create-last-name',
-  email: 'create-email',
-  password: 'create-password',
-  confirmPassword: 'create-confirm-password',
+import { EmailField } from '../../components/EmailField'
+import { FormError, UNAVAILABLE_TEXT } from '../../components/FormError'
+import { FormField } from '../../components/FormField'
+import { PasswordField } from '../../components/PasswordField'
+import { SubmitButton } from '../../components/SubmitButton'
+import { focusField } from '../../forms/focusField'
+import { submitForm, SubmitRefused } from '../../forms/submitForm'
+import { usePending } from '../../forms/usePending'
+import { useArrivedLoggedIn, useSession } from '../../session'
+import { accountService, type Failure } from '../accountService'
+import styles from '../Auth.module.css'
+import { useAuthDraft } from '../authDraft'
+import { AccountPage } from '../components/AccountPage'
+import { firstInvalid, visibleError } from '../formRules'
+import { signUpRules, useSignUpForm } from '../signUpForm'
+import { useHandleCheck } from '../useHandleCheck'
+import { handleProblem, normalizeHandle, passwordProblem } from '../validation'
+
+const FIELDS = ['email', 'handle', 'password'] as const
+const ids = { email: 'signup-email', handle: 'signup-username', password: 'signup-password' }
+
+const FAILURE_TEXT: Record<Failure['reason'], string> = {
+  'not-connected': "Creating an account isn't connected yet. What you typed is still here.",
+  unavailable: UNAVAILABLE_TEXT,
 }
 
-// Step 1 of sign-up. Route: /sign-up
-export function CreateStep() {
-  const form = useSignUpForm()
-  const navigate = useNavigate()
-  const { update } = useAuthDraft()
-  const [attempted, setAttempted] = useState(false)
-  const takenEmail = useStore(form.store, (state) => state.values.takenEmail)
-  const takenEmailError = (email: string) =>
-    takenEmail && email.trim().toLowerCase() === takenEmail
-      ? 'An account already uses this email. Use a different one, or go back to sign in.'
-      : undefined
+// One page: email, username and password. Route: /sign-up
+export function SignUpPage() {
+  const { email: draftEmail, carryEmail } = useAuthDraft()
+  const { startWelcome } = useSession()
+  const arrivedLoggedIn = useArrivedLoggedIn()
+  const [failure, setFailure] = useState<Failure['reason']>()
+  // What the server refused when creating the account. This outranks an earlier check.
+  const [refusedEmail, setRefusedEmail] = useState<string>()
+  const [refusedHandle, setRefusedHandle] = useState<{ handle: string; suggestions: string[] }>()
+  const { pending, run, mounted } = usePending()
+  const fields = {
+    email: useRef<HTMLInputElement>(null),
+    handle: useRef<HTMLInputElement>(null),
+    password: useRef<HTMLInputElement>(null),
+  }
 
-  const submit = async (event: FormEvent) => {
+  const form = useSignUpForm(draftEmail, {
+    onSubmit: (account) =>
+      run(async () => {
+        const result = await accountService.createAccount(account)
+        if (!mounted.current) return
+        if (result.ok) {
+          startWelcome({ handle: account.handle, name: account.handle })
+          return
+        }
+        if (result.reason === 'email-taken') {
+          flushSync(() => setRefusedEmail(account.email))
+          focusField(fields.email.current)
+        } else if (result.reason === 'handle-taken') {
+          flushSync(() => setRefusedHandle({ handle: account.handle, suggestions: result.suggestions }))
+          focusField(fields.handle.current)
+        } else {
+          setFailure(result.reason)
+        }
+        throw new SubmitRefused(result.reason)
+      }),
+    onInvalid: () => {
+      const invalid = firstInvalid(FIELDS, (field) => form.getFieldMeta(field)?.errors)
+      if (invalid) focusField(fields[invalid].current)
+    },
+  })
+  const { email, handle, password } = useStore(form.store, (state) => state.values)
+  const attempted = useStore(form.store, (state) => state.submissionAttempts > 0)
+  const check = useHandleCheck(handle)
+
+  if (arrivedLoggedIn) return <Navigate to="/" replace />
+
+  const emailTaken = refusedEmail !== undefined && email.trim().toLowerCase() === refusedEmail
+  const problem = handleProblem(handle)
+  const refusal = refusedHandle?.handle === handle ? refusedHandle : undefined
+  const checkedTaken = check?.ok && !check.available ? check : undefined
+  const suggestions = (refusal ?? checkedTaken)?.suggestions
+  const handleTaken = suggestions !== undefined
+
+  let handleHint = `Your public page: forkfull.com/${handle || 'yourname'}`
+  if (handle && !problem && !check) handleHint = `Checking forkfull.com/${handle}…`
+  else if (check && !check.ok) handleHint = `forkfull.com/${handle}. We can't check if it's free right now, but you can continue.`
+
+  let handleError: string | undefined
+  if (handleTaken) handleError = suggestions.length > 0 ? 'That username is taken. Try one of these:' : 'That username is taken. Try another.'
+  else if (problem?.bad || (problem && attempted)) handleError = problem.message
+
+  const passwordOk = passwordProblem(password) === null
+  // Settled results only; "Checking…" and the plain hint are not read out.
+  let announce = ''
+  if (handleTaken || problem?.bad) announce = handleError ?? ''
+  else if (check) announce = check.ok ? `${handle} is available` : handleHint
+
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    setAttempted(true)
-    form.setFieldValue('firstName', form.getFieldValue('firstName').trim())
-    form.setFieldValue('lastName', form.getFieldValue('lastName').trim())
+    if (form.state.isSubmitting) return
+    setFailure(undefined)
     form.setFieldValue('email', form.getFieldValue('email').trim().toLowerCase())
-
-    const invalid = await validateFields(form, STEP_FIELDS)
-    if (invalid) {
-      focusField(ids[invalid as keyof typeof ids])
-      return
-    }
-    if (takenEmailError(form.getFieldValue('email'))) {
-      focusField(ids.email)
-      return
-    }
-    navigate({ to: '/sign-up/username' })
+    void submitForm(form)
   }
 
   return (
-    <>
-      <BackLink label="Back to sign in" onClick={() => navigate({ to: '/sign-in' })} />
-      <StepTitle
-        eyebrow="Step 1 of 3 · Account"
-        title="Create your account"
-        subtitle="It's free. You'll choose your username next."
-      />
+    <AccountPage title="Create your account" photo="brigadeiro">
       <form onSubmit={submit} noValidate>
-        <form.Field name="firstName" validators={rules.firstName}>
+        <form.Field
+          name="email"
+          validators={{
+            onChange: signUpRules.email.onChange,
+            onSubmit: ({ value }) => signUpRules.email.onSubmit({ value }) ?? (emailTaken ? 'Already has an account.' : undefined),
+          }}
+        >
           {(field) => (
-            <FormField
-              id={ids.firstName}
-              label="First name"
-              autoComplete="given-name"
+            <EmailField
+              id={ids.email}
+              ref={fields.email}
+              readOnly={pending}
               value={field.state.value}
               onChange={field.handleChange}
-              error={visibleError(field.state.meta.errors, attempted)}
-            />
-          )}
-        </form.Field>
-        <form.Field name="lastName" validators={rules.lastName}>
-          {(field) => (
-            <FormField
-              id={ids.lastName}
-              label="Last name"
-              autoComplete="family-name"
-              value={field.state.value}
-              onChange={field.handleChange}
-              error={visibleError(field.state.meta.errors, attempted)}
-            />
-          )}
-        </form.Field>
-        <form.Field name="email" validators={rules.email}>
-          {(field) => (
-            <>
-              <FormField
-                id={ids.email}
-                label="Email"
-                type="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={field.state.value}
-                onChange={field.handleChange}
-                error={takenEmailError(field.state.value) ?? visibleError(field.state.meta.errors, attempted)}
-              />
-              {takenEmailError(field.state.value) ? (
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => {
-                    update({ recoveryEmail: takenEmail })
-                    navigate({ to: '/sign-in/trouble' })
-                  }}
-                >
-                  Reset password or find your username
-                </button>
-              ) : null}
-            </>
-          )}
-        </form.Field>
-        <form.Field name="password" validators={rules.password}>
-          {(field) => (
-            <PasswordField
-              id={ids.password}
-              label="Password"
-              autoComplete="new-password"
-              meter
-              value={field.state.value}
-              onChange={field.handleChange}
-              error={visibleError(field.state.meta.errors, attempted)}
+              hint="Never shown on your page."
+              error={
+                emailTaken ? (
+                  <>
+                    This email already has an account.{' '}
+                    <Link asChild underline="always" weight="bold">
+                      <RouterLink to="/sign-in" onClick={() => carryEmail(email)}>
+                        Log in instead
+                      </RouterLink>
+                    </Link>
+                  </>
+                ) : (
+                  visibleError(field.state.meta.errors, attempted)
+                )
+              }
             />
           )}
         </form.Field>
         <form.Field
-          name="confirmPassword"
+          name="handle"
           validators={{
-            onChange: ({ value, fieldApi }) => confirmProblem(value, fieldApi.form.getFieldValue('password')),
-            onChangeListenTo: ['password'],
-            onSubmit: ({ value, fieldApi }) => confirmProblem(value, fieldApi.form.getFieldValue('password')),
+            onChange: signUpRules.handle.onChange,
+            onSubmit: ({ value }) => signUpRules.handle.onSubmit({ value }) ?? (handleTaken ? 'Taken.' : undefined),
           }}
         >
           {(field) => (
+            <FormField
+              id={ids.handle}
+              ref={fields.handle}
+              label="Username"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="yourname"
+              readOnly={pending}
+              value={field.state.value}
+              onChange={(value) => field.handleChange(normalizeHandle(value))}
+              announce={announce}
+              hint={handleHint}
+              success={check?.ok && check.available ? `forkfull.com/${handle} is available` : undefined}
+              error={handleError}
+            >
+              {suggestions && suggestions.length > 0 ? (
+                <div className={styles.chips} role="group" aria-label="Free usernames">
+                  {suggestions.map((suggestion) => (
+                    <Button
+                      key={suggestion}
+                      type="button"
+                      size="3"
+                      variant="outline"
+                      color="gray"
+                      highContrast
+                      radius="full"
+                      onClick={() => {
+                        flushSync(() => field.handleChange(suggestion))
+                        focusField(fields.handle.current)
+                      }}
+                    >
+                      {suggestion}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+            </FormField>
+          )}
+        </form.Field>
+        <form.Field name="password" validators={signUpRules.password}>
+          {(field) => (
             <PasswordField
-              id={ids.confirmPassword}
-              label="Confirm password"
-              revealLabel="Show confirmation"
+              id={ids.password}
+              ref={fields.password}
+              label="Password"
               autoComplete="new-password"
+              readOnly={pending}
               value={field.state.value}
               onChange={field.handleChange}
+              hint="At least 8 characters."
+              success={passwordOk ? 'At least 8 characters' : undefined}
               error={visibleError(field.state.meta.errors, attempted)}
             />
           )}
         </form.Field>
-        <button type="submit" className="btn primary block">
-          Continue
-        </button>
+        <FormError text={failure && FAILURE_TEXT[failure]} />
+        <SubmitButton pending={pending} pendingText="Creating your account…" retry={failure === 'unavailable'}>
+          Create account
+        </SubmitButton>
       </form>
-      <p className={styles.fine}>Use Show to check what you typed.</p>
-    </>
+      <p className={styles.fine}>By creating an account you agree to the Terms and Privacy Policy.</p>
+      <p className={styles.links}>
+        Have an account?{' '}
+        <Link asChild underline="always" weight="bold">
+          <RouterLink to="/sign-in" onClick={() => carryEmail(email)}>
+            Log in
+          </RouterLink>
+        </Link>
+      </p>
+    </AccountPage>
   )
 }

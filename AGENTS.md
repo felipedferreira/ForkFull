@@ -28,20 +28,36 @@ From `frontend/`:
 
 - `bun run dev`: web app
 - `bun run docs`: knowledge base
-- `bun run check`: lint, type check and build; run before committing
+- `bun run lint`: Oxlint over every app
+- `bun run lint:fix`: fix what can be fixed safely, including import order and unused imports
+- `bun run test`: frontend tests (`bun test` is a different runner; do not use it)
+- `bun run test:coverage`: tests with a coverage report, also in `apps/forkfull-ui/coverage/index.html`
+- `bun run test:watch`: tests in the console, rerun as files change
+- `bun run test:ui`: tests in the browser, rerun as files change (http://localhost:4622)
+- `bun run check`: lint, type check, test and build; run before committing
+
+Oxlint has one config, `frontend/.oxlintrc.json`, shared by every app. Do not add one per app.
+Import order comes from `eslint-plugin-perfectionist`, run by Oxlint: packages first, then local files, each
+alphabetical by path. Do not sort by hand; run `bun run lint:fix`.
+Lint bans `document` lookups such as `getElementById` and `querySelector`. Reach elements with React refs.
 
 Frontend, from `frontend/apps/forkfull-ui/`:
 
 - Run: `bun run dev` (http://localhost:4620)
-- Check: `bun run lint` and `bun run build`
+- Inspect forms: the palm tree button, bottom right, opens TanStack Devtools (development only)
+- Test: `bun run test`, or `bun run test:watch` while working. Vitest, on Node.js; tests are `*.test.ts`
+  files next to the code they test. Component tests are `*.test.tsx` and start with `// @vitest-environment jsdom`;
+  they render pages with `src/testing/accountPages.tsx`, which places them in the same layout as the app.
+- Check: `bun run lint`, `bun run test` and `bun run build`
 
 Knowledge base, from `frontend/apps/knowledge-base/`:
 
 - Run: `bun run start` (http://localhost:4630)
-- Check: `bun run typecheck` and `bun run build`
+- Check: `bun run lint`, `bun run typecheck` and `bun run build`
 
-CI (`.github/workflows/ci.yml`) builds and tests the backend and runs `bun run check` on every
-pull request and on pushes to `main`.
+CI (`.github/workflows/ci.yml`) builds and tests the backend, and lints, type checks, tests and
+builds the frontend, on every pull request and on pushes to `main`. Lint warnings fail it, like errors.
+Test coverage is on the run's summary page; it does not fail the run.
 
 ## Rules
 
@@ -86,11 +102,18 @@ For new UI:
 
 ### Design rules
 
-- **Stack:** React, TypeScript and Vite in `frontend/apps/forkfull-ui/`.
-- **Component library:** none. Build small, reusable components in the app and reuse them
-  before writing new ones.
+- **Stack:** React, TypeScript and Vite in `frontend/apps/forkfull-ui/`, with TanStack Router for
+  routes (defined in `src/router.tsx`) and TanStack Form for forms.
+- **Component library:** Radix. Look in this order: a component in `src/components/`, then Radix Themes
+  (`@radix-ui/themes`), then Radix Primitives (`radix-ui`), styled with our tokens. Build your own only
+  when none fits. Icons come from `@radix-ui/react-icons`.
+- **Links to other pages** use the router's `Link` inside Radix: `<Button asChild>` or
+  `<Link asChild underline="always">` around it.
 - **Design tokens** are CSS custom properties in `frontend/apps/forkfull-ui/src/index.css`.
   Use tokens; never hard-code colors, spacing or font sizes in components.
+  Spacing is Radix's scale, `--space-1` to `--space-9`. Do not define a token with a name Radix uses.
+- **Radix's look** is changed only in `src/theme/radix.css`, never in a component. A Radix color works only
+  once its file is imported at the top of `index.css`.
 - **Theming:** light and dark. Design dark mode as its own palette, not by inverting light mode.
 - **Brand direction:** warm and friendly, like a home kitchen.
 - **Primary users:** home cooks on phones and laptops.

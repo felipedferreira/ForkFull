@@ -1,100 +1,120 @@
-import { useState, type FormEvent } from 'react'
+import { Button, Link } from '@radix-ui/themes'
+import { Link as RouterLink } from '@tanstack/react-router'
+import { type FormEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useNavigate } from '@tanstack/react-router'
-import { FormField } from '../components/FormField'
-import { accountService } from '../accountService'
+
+import { EmailField } from '../../components/EmailField'
+import { FormError, UNAVAILABLE_TEXT } from '../../components/FormError'
+import { SubmitButton } from '../../components/SubmitButton'
+import { focusField } from '../../forms/focusField'
+import { usePending } from '../../forms/usePending'
+import { accountService, type Failure } from '../accountService'
+import styles from '../Auth.module.css'
 import { useAuthDraft } from '../authDraft'
-import { isValidEmail } from '../validation'
-import { focusField } from './formErrors'
-import { BackLink, FormNote, PendingStatus, StepTitle, UNAVAILABLE_TEXT } from './shared'
-import { usePending } from './usePending'
+import { AccountPage } from '../components/AccountPage'
+import { EMAIL_PROBLEM, isValidEmail } from '../validation'
 
 const EMAIL_ID = 'trouble-email'
 
-// Password recovery. Route: /sign-in/trouble
-export function TroubleStep() {
-  const { draft, update } = useAuthDraft()
-  const navigate = useNavigate()
+const FAILURE_TEXT: Record<Failure['reason'], string> = {
+  'not-connected': "Password recovery isn't connected yet.",
+  unavailable: UNAVAILABLE_TEXT,
+}
+
+// Forgotten password or username. Route: /sign-in/trouble
+export function TroublePage() {
+  const { email: draftEmail, carryEmail } = useAuthDraft()
+  const [email, setEmail] = useState(draftEmail)
   const [error, setError] = useState<string>()
-  const [notice, setNotice] = useState<string>()
-  // The email a recovery message was requested for, once the request succeeds.
+  const [failure, setFailure] = useState<Failure['reason']>()
+  // The email a message was requested for, once the request succeeds.
   const [sentTo, setSentTo] = useState<string>()
   const { pending, run, mounted } = usePending()
+  const emailRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (pending) return
+    setFailure(undefined)
+    const address = email.trim().toLowerCase()
+    setEmail(address)
+    if (!isValidEmail(address)) {
+      flushSync(() => setError(EMAIL_PROBLEM))
+      focusField(emailRef.current)
+      return
+    }
     void run(async () => {
-      setNotice(undefined)
-      const email = draft.recoveryEmail.trim().toLowerCase()
-      if (!isValidEmail(email)) {
-        setError('Enter the email you signed up with.')
-        focusField(EMAIL_ID)
-        return
-      }
-      update({ recoveryEmail: email })
-      const result = await accountService.requestRecovery(email)
+      const result = await accountService.requestRecovery(address)
       if (!mounted.current) return
       if (result.ok) {
-        flushSync(() => setSentTo(email))
-        document.querySelector<HTMLElement>('main h2')?.focus()
+        flushSync(() => setSentTo(address))
+        titleRef.current?.focus()
         return
       }
-      setNotice(result.reason === 'unavailable' ? UNAVAILABLE_TEXT : 'Password recovery is not connected yet.')
-      focusField(EMAIL_ID)
+      setFailure(result.reason)
     })
   }
 
   const editEmail = () => {
     flushSync(() => setSentTo(undefined))
-    focusField(EMAIL_ID)
+    focusField(emailRef.current)
   }
 
-  const back = <BackLink label="Back to sign in" onClick={() => navigate({ to: '/sign-in' })} />
+  const keepEmail = () => carryEmail(email)
 
   if (sentTo) {
     return (
-      <>
-        {back}
-        <StepTitle
-          key="sent"
-          title="Check your email"
-          subtitle={`If an account uses ${sentTo}, we've sent it your username and a link to reset your password. It can take a few minutes. Check your spam folder too.`}
-        />
-        <button type="button" className="link" onClick={editEmail}>
-          Use a different email
-        </button>
-      </>
+      <AccountPage title="Check your inbox" titleRef={titleRef} photo="bread" result>
+        <p className={styles.sent}>
+          If an account uses <b>{sentTo}</b>, a reset link and your username are on the way.
+        </p>
+        <p className="hint">Can't find it? Look in your spam folder.</p>
+        <div className={styles.gap}>
+          <Button asChild size="4" className="block">
+            <RouterLink to="/sign-in" onClick={keepEmail}>
+              Back to log in
+            </RouterLink>
+          </Button>
+        </div>
+        <p className={styles.links}>
+          <Link asChild underline="always" weight="bold">
+            <button type="button" onClick={editEmail}>
+              Use a different email
+            </button>
+          </Link>
+        </p>
+      </AccountPage>
     )
   }
 
   return (
-    <>
-      {back}
-      <StepTitle
-        title="Trouble signing in?"
-        subtitle="Enter the email you signed up with. One message brings your username and a link to reset your password."
-      />
+    <AccountPage title="Forgot your password?" photo="bread">
+      <p className={styles.lead}>Enter your email. We'll send a reset link and your username.</p>
       <form onSubmit={submit} noValidate>
-        <FormField
+        <EmailField
           id={EMAIL_ID}
-          label="Email"
-          type="email"
-          autoComplete="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          value={draft.recoveryEmail}
-          onChange={(recoveryEmail) => {
-            update({ recoveryEmail })
+          ref={emailRef}
+          readOnly={pending}
+          value={email}
+          onChange={(value) => {
+            setEmail(value)
             setError(undefined)
           }}
           error={error}
         />
-        <button type="submit" className="btn primary block" aria-disabled={pending}>
-          {pending ? 'Sending…' : 'Send help'}
-        </button>
+        <FormError text={failure && FAILURE_TEXT[failure]} />
+        <SubmitButton pending={pending} pendingText="Sending…" retry={failure === 'unavailable'}>
+          Send reset link
+        </SubmitButton>
       </form>
-      <PendingStatus text={pending ? 'Sending…' : ''} />
-      <FormNote text={notice} />
-    </>
+      <p className={styles.links}>
+        <Link asChild underline="always" weight="bold">
+          <RouterLink to="/sign-in" onClick={keepEmail}>
+            Back to log in
+          </RouterLink>
+        </Link>
+      </p>
+    </AccountPage>
   )
 }

@@ -14,15 +14,16 @@ export function visibleError(errors: readonly unknown[], attempted: boolean): st
   return attempted && errors.length > 0 ? String(errors[0]) : undefined
 }
 
-// Runs the given fields' rules as a submit would, and returns the first invalid field.
-export async function firstInvalid<F extends string>(
+// What a page does with a submit: send the values, or point at what needs fixing.
+export interface SubmitHandlers<Values> {
+  onSubmit: (values: Values) => Promise<void>
+  onInvalid: () => void
+}
+
+// The first field, in page order, that has an error.
+export function firstInvalid<F extends string>(
   fields: readonly F[],
-  validate: (field: F) => unknown[] | Promise<unknown[]>,
-): Promise<F | undefined> {
-  let first: F | undefined
-  for (const field of fields) {
-    const errors = await validate(field)
-    if (errors.length > 0 && first === undefined) first = field
-  }
-  return first
+  errorsOf: (field: F) => readonly unknown[] | undefined,
+): F | undefined {
+  return fields.find((field) => (errorsOf(field)?.length ?? 0) > 0)
 }

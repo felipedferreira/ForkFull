@@ -39,4 +39,21 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
-      - run: bun run check
+      # The same checks as `bun run check`. Any lint error or warning stops the job before the build.
+      - name: Lint
+        run: bun run lint
+      - name: Type check
+        run: bun run typecheck
+      - name: Test
+        run: bun run test:coverage
+      # Shown on the run's summary page.
+      - name: Coverage report
+        run: |
+          {
+            echo '## Test coverage: forkfull-ui'
+            echo '```text'
+            cat apps/forkfull-ui/coverage/coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Build
+        run: bun run build

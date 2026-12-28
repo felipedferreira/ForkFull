@@ -6,10 +6,19 @@
   ],
   "scripts": {
     "build": "bun run --filter '*' build",
-    "dev": "bun run --filter forkfull-ui dev",
-    "docs": "bun run --filter knowledge-base start",
-    "lint": "bun run --filter '*' lint",
+    "dev": "bun run --cwd apps/forkfull-ui dev",
+    "docs": "bun run --cwd apps/knowledge-base start",
+    "lint": "bunx --bun oxlint",
+    "lint:fix": "bun scripts/lint-fix.ts",
+    "test": "bun run --filter '*' test",
+    "test:coverage": "bun run --filter '*' test:coverage",
+    "test:watch": "bun run --cwd apps/forkfull-ui test:watch",
+    "test:ui": "bun run --cwd apps/forkfull-ui test:ui",
     "typecheck": "bun run --filter '*' typecheck",
-    "check": "bun run lint && bun run typecheck && bun run build"
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build"
+  },
+  "devDependencies": {
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "oxlint": "^1.97.0"
   }
 }

@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Makes Radix Themes look like ForkFull. The only place that changes Radix's
+   own variables and classes. The --color-* tokens already differ between light
+   and dark (see index.css), so one mapping covers both.
+   ========================================================================== */
+
+.radix-themes {
+  --default-font-family: var(--font-body);
+  --heading-font-family: var(--font-display);
+  /* The heaviest weight loaded in index.html. */
+  --font-weight-bold: 600;
+  /* Radix uses px. rem follows the text size set in the browser. */
+  --font-size-1: 0.75rem;
+  --font-size-2: 0.875rem;
+  --font-size-3: 1rem;
+  --font-size-4: 1.125rem;
+  --line-height-1: 1rem;
+  --line-height-2: 1.25rem;
+  --line-height-3: 1.5rem;
+  --line-height-4: 1.625rem;
+  --cursor-button: pointer;
+  --cursor-checkbox: pointer;
+
+  --color-background: var(--color-bg);
+
+  /* Accent: 8 is focus rings, 9 and 10 are solid buttons, 11 is text and links. */
+  --teal-8: var(--color-focus);
+  --teal-9: var(--color-accent);
+  --teal-10: var(--color-accent-hover);
+  --teal-11: var(--color-link);
+  --teal-a3: var(--color-chosen);
+  --teal-a11: var(--color-link);
+  --teal-contrast: var(--color-on-accent);
+
+  /* Gray: 7 and 8 are the edges of controls, 11 and 12 are text. */
+  --sage-12: var(--color-text);
+  --sage-11: var(--color-text-muted);
+  --sage-a7: var(--color-border-strong);
+  --sage-a8: var(--color-border-strong);
+
+  --red-11: var(--color-danger);
+  --red-a11: var(--color-danger);
+}
+
+/* Buttons: size 4 is a view's main action, size 3 is a smaller choice. */
+.rt-BaseButton:where(.rt-r-size-3) {
+  --base-button-height: var(--control-sm);
+}
+
+.rt-Button:where(.rt-r-size-4) {
+  border-radius: var(--radius-md);
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-bold);
+}
+
+/* A submit button that is busy stays focusable, so it is not really disabled. */
+.rt-BaseButton[aria-disabled='true'] {
+  background: var(--color-accent-hover);
+  cursor: progress;
+}
+
+/* A chosen chip. */
+.rt-Button[aria-pressed='true'] {
+  gap: 6px;
+  background-color: var(--color-chosen);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  color: var(--color-text);
+}
+
+/* Links are tall enough to tap, except inside a sentence. */
+.rt-Link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+}
+
+.err .rt-Link {
+  display: inline;
+  min-height: 0;
+}
+
+.rt-Link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.rt-Link[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Text fields. The edge and background are set here so that Radix does not change them
+   for a field that the browser filled in, or that is read-only while a form is sending. */
+.rt-TextFieldRoot {
+  --text-field-height: var(--control-md);
+  --text-field-border-radius: var(--radius-md);
+  --text-field-focus-color: var(--color-focus);
+  background-color: var(--color-card);
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.rt-TextFieldRoot:has(.rt-TextFieldInput:focus) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Placeholders keep their own color. */
+.rt-TextFieldInput:read-only:not(:placeholder-shown) {
+  color: var(--color-text);
+  -webkit-text-fill-color: var(--color-text);
+}
+
+/* The field around it draws the focus ring. */
+.rt-TextFieldInput:focus-visible {
+  outline: none;
+}
+
+.rt-TextFieldInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* The app has its own Show button, so hide the one Edge adds. */
+.rt-TextFieldInput::-ms-reveal {
+  display: none;
+}
+
+/* A field with a result gets a thicker edge, drawn inside so nothing moves. */
+.rt-TextFieldRoot:has([data-valid='true']) {
+  box-shadow: inset 0 0 0 2px var(--color-success);
+}
+
+.rt-TextFieldRoot:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px var(--color-danger);
+}
+
+/* A button inside a field. Radix grays it out to match icons. */
+.rt-TextFieldSlot .rt-Button {
+  /* 44px tall with the line of text. */
+  --button-ghost-padding-y: 10px;
+  color: var(--color-link);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The box inside draws the focus ring. */
+.rt-CheckboxRoot:focus-visible {
+  outline: none;
+}
+
+/* Keeps the icon level with the first line of text. */
+.rt-CalloutRoot {
+  --callout-icon-height: var(--line-height-3);
+}
+
+/* High contrast mode removes shadows, which is how Radix draws edges. */
+@media (forced-colors: active) {
+  .rt-TextFieldRoot,
+  .rt-Button:not(.rt-variant-ghost),
+  .rt-BaseCheckboxRoot::before {
+    border: 1px solid;
+  }
+}

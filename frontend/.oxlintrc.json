@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "unicorn", "import", "promise", "jsx-a11y"],
+  "jsPlugins": ["eslint-plugin-perfectionist"],
+  "options": { "denyWarnings": true },
+  "rules": {
+    "eqeqeq": "error",
+    "no-alert": "error",
+    "no-console": "error",
+    "no-restricted-properties": [
+      "error",
+      { "object": "document", "property": "getElementById", "message": "Use a React ref instead." },
+      { "object": "document", "property": "getElementsByClassName", "message": "Use a React ref instead." },
+      { "object": "document", "property": "getElementsByName", "message": "Use a React ref instead." },
+      { "object": "document", "property": "getElementsByTagName", "message": "Use a React ref instead." },
+      { "object": "document", "property": "querySelector", "message": "Use a React ref instead." },
+      { "object": "document", "property": "querySelectorAll", "message": "Use a React ref instead." }
+    ],
+    "no-var": "error",
+    "import/no-cycle": "error",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "perfectionist/sort-imports": "error",
+    "perfectionist/sort-named-imports": "error",
+    "react/button-has-type": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true, "customHOCs": ["createLink"] }],
+    "react/rules-of-hooks": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error"
+  }
+}

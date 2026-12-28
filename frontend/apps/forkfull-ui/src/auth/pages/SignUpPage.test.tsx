@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { axe } from 'jest-axe'
 import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { axe } from 'jest-axe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UNAVAILABLE_TEXT } from '../../components/FormError'
