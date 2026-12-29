@@ -1,7 +1,8 @@
 import { Avatar as RadixAvatar } from '@radix-ui/themes'
 
 interface AvatarProps {
-  name: string
+  firstName: string
+  lastName: string
   // Gives each cook their own color. Without it, the avatar is solid teal.
   handle?: string
   size: 'small' | 'large'
@@ -12,12 +13,10 @@ const SIZES = { small: '2', large: '4' } as const
 // Each one needs its color file imported in index.css.
 const COLORS = ['grass', 'tomato', 'amber', 'plum', 'sky'] as const
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
+// The first letter of each name. A name can have spaces, so it is not split.
+function initials(firstName: string, lastName: string): string {
+  return [firstName, lastName]
+    .map((name) => [...name.normalize('NFC')][0] ?? '')
     .join('')
     .toUpperCase()
 }
@@ -28,7 +27,7 @@ function colorFor(handle: string): (typeof COLORS)[number] {
 }
 
 // A cook's initials. Decoration only, so always show the name or username beside it.
-export function Avatar({ name, handle, size }: AvatarProps) {
+export function Avatar({ firstName, lastName, handle, size }: AvatarProps) {
   return (
     <RadixAvatar
       aria-hidden="true"
@@ -36,7 +35,7 @@ export function Avatar({ name, handle, size }: AvatarProps) {
       radius="full"
       variant={handle ? 'soft' : 'solid'}
       color={handle ? colorFor(handle) : undefined}
-      fallback={initials(name)}
+      fallback={initials(firstName, lastName)}
     />
   )
 }

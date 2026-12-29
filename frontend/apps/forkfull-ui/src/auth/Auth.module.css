@@ -82,6 +82,10 @@
 
 /* Content */
 
+.nameHint {
+  margin-bottom: var(--space-2);
+}
+
 .lead {
   margin-bottom: var(--space-5);
 }

@@ -13,19 +13,19 @@ afterEach(() => {
 })
 
 const renderWelcome = () =>
-  renderAccountPage('/welcome', WelcomePage, fakeSession({ user: { handle: 'ana', name: 'ana' } }))
+  renderAccountPage('/welcome', WelcomePage, fakeSession({ user: { handle: 'ana', firstName: 'Ana', lastName: 'Ribeiro' } }))
 
 const cuisine = (name: string) => screen.getByRole('button', { name })
 const pressed = (name: string) => cuisine(name).getAttribute('aria-pressed')
 const save = () => screen.getByRole('button', { name: 'Save and start' })
 
 describe('WelcomePage', () => {
-  it('saves the name and only the cuisines still picked', async () => {
+  it('saves only the cuisines still picked, and asks for no name', async () => {
     const typist = userEvent.setup()
     const saveProfile = vi.spyOn(accountService, 'saveProfile').mockResolvedValue({ ok: true })
     const session = await renderWelcome()
 
-    await typist.type(screen.getByLabelText(/Your name/), 'Ana Ribeiro')
+    expect(screen.queryByRole('textbox')).toBeNull()
     await typist.click(cuisine('Korean'))
     await typist.click(cuisine('Baking'))
     await typist.click(cuisine('Korean'))
@@ -35,8 +35,8 @@ describe('WelcomePage', () => {
 
     await typist.click(save())
 
-    await vi.waitFor(() => expect(session.finishWelcome).toHaveBeenCalledWith('Ana Ribeiro'))
-    expect(saveProfile).toHaveBeenCalledWith({ name: 'Ana Ribeiro', cuisines: ['Baking'] })
+    await vi.waitFor(() => expect(session.finishWelcome).toHaveBeenCalledWith())
+    expect(saveProfile).toHaveBeenCalledWith({ cuisines: ['Baking'] })
   })
 
   it('names the group of cuisines, and reaches each one with Tab', async () => {

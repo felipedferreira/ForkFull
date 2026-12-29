@@ -59,7 +59,7 @@ describe('LogInPage', () => {
 
   it('logs in with the username trimmed, and keeps the cook signed in by default', async () => {
     const typist = userEvent.setup()
-    const user = { handle: 'ana', name: 'ana' }
+    const user = { handle: 'ana', firstName: 'Ana', lastName: 'Ribeiro' }
     const signIn = vi.spyOn(accountService, 'signIn').mockResolvedValue({ ok: true, user })
     const session = await renderAccountPage('/sign-in', LogInPage)
 

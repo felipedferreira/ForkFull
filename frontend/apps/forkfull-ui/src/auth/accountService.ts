@@ -6,8 +6,8 @@
 
 export interface SignedInUser {
   handle: string
-  // The username until the cook adds a name.
-  name: string
+  firstName: string
+  lastName: string
 }
 
 export interface Failure {
@@ -29,14 +29,15 @@ export type SaveProfileResult = { ok: true } | Failure
 export type RecoveryResult = { ok: true } | Failure
 
 export interface NewAccount {
+  firstName: string
+  lastName: string
   email: string
   handle: string
   password: string
 }
 
-// Both parts are optional: an empty name or list means the cook left it out.
+// What a cook can add after the account exists. An empty list means they left it out.
 export interface Profile {
-  name: string
   cuisines: string[]
 }
 

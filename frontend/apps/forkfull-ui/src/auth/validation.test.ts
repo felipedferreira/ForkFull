@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { RESERVED_HANDLES } from './reservedHandles'
-import { handleProblem, isValidEmail, normalizeHandle, passwordProblem } from './validation'
+import { handleProblem, isValidEmail, nameProblem, normalizeHandle, passwordProblem } from './validation'
 
 describe('isValidEmail', () => {
   it.each(['ana@example.com', '  ana@example.com  ', 'ana+recipes@mail.example.co'])('accepts "%s"', (email) => {
@@ -24,6 +24,20 @@ describe('passwordProblem', () => {
 
   it('rejects a common password, whatever its case', () => {
     expect(passwordProblem('PassWord')).toMatch(/easy to guess/)
+  })
+})
+
+describe('nameProblem', () => {
+  it.each(['Ana', ' Ana ', "O'Brien", 'Mary Jane', '李', '𠮷'.repeat(50), 'e\u0301'.repeat(50)])('accepts "%s"', (name) => {
+    expect(nameProblem(name, 'first name')).toBeNull()
+  })
+
+  it.each(['', '   '])('asks for a name when given "%s"', (name) => {
+    expect(nameProblem(name, 'last name')).toEqual({ message: 'Enter your last name.', bad: false })
+  })
+
+  it('refuses more than 50 characters', () => {
+    expect(nameProblem('a'.repeat(51), 'first name')).toEqual({ message: 'Use 50 characters or fewer.', bad: true })
   })
 })
 

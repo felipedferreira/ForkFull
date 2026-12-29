@@ -20,17 +20,22 @@ import { AccountPage } from '../components/AccountPage'
 import { firstInvalid, visibleError } from '../formRules'
 import { signUpRules, useSignUpForm } from '../signUpForm'
 import { useHandleCheck } from '../useHandleCheck'
-import { handleProblem, normalizeHandle, passwordProblem } from '../validation'
+import { handleProblem, nameProblem, normalizeHandle, normalizeName, passwordProblem } from '../validation'
 
-const FIELDS = ['email', 'handle', 'password'] as const
-const ids = { email: 'signup-email', handle: 'signup-username', password: 'signup-password' }
+const FIELDS = ['firstName', 'lastName', 'email', 'handle', 'password'] as const
+const NAME_HINT_ID = 'signup-name-hint'
+const NAMES = [
+  { name: 'firstName', label: 'First name', autoComplete: 'given-name', problemLabel: 'first name' },
+  { name: 'lastName', label: 'Last name', autoComplete: 'family-name', problemLabel: 'last name' },
+] as const
+const ids = { firstName: 'signup-first-name', lastName: 'signup-last-name', email: 'signup-email', handle: 'signup-username', password: 'signup-password' }
 
 const FAILURE_TEXT: Record<Failure['reason'], string> = {
   'not-connected': "Creating an account isn't connected yet. What you typed is still here.",
   unavailable: UNAVAILABLE_TEXT,
 }
 
-// One page: email, username and password. Route: /sign-up
+// One page: first and last name, email, username and password. Route: /sign-up
 export function SignUpPage() {
   const { email: draftEmail, carryEmail } = useAuthDraft()
   const { startWelcome } = useSession()
@@ -41,6 +46,8 @@ export function SignUpPage() {
   const [refusedHandle, setRefusedHandle] = useState<{ handle: string; suggestions: string[] }>()
   const { pending, run, mounted } = usePending()
   const fields = {
+    firstName: useRef<HTMLInputElement>(null),
+    lastName: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
     handle: useRef<HTMLInputElement>(null),
     password: useRef<HTMLInputElement>(null),
@@ -52,7 +59,7 @@ export function SignUpPage() {
         const result = await accountService.createAccount(account)
         if (!mounted.current) return
         if (result.ok) {
-          startWelcome({ handle: account.handle, name: account.handle })
+          startWelcome({ handle: account.handle, firstName: account.firstName, lastName: account.lastName })
           return
         }
         if (result.reason === 'email-taken') {
@@ -102,6 +109,7 @@ export function SignUpPage() {
     event.preventDefault()
     if (form.state.isSubmitting) return
     setFailure(undefined)
+    for (const { name } of NAMES) form.setFieldValue(name, normalizeName(form.getFieldValue(name)))
     form.setFieldValue('email', form.getFieldValue('email').trim().toLowerCase())
     void submitForm(form)
   }
@@ -109,6 +117,38 @@ export function SignUpPage() {
   return (
     <AccountPage title="Create your account" photo="brigadeiro">
       <form onSubmit={submit} noValidate>
+        {/* Read before typing, and by both fields. */}
+        <p id={NAME_HINT_ID} className={`hint ${styles.nameHint}`}>
+          Your full name is shown on your public page.
+        </p>
+        {NAMES.map(({ name, label, autoComplete, problemLabel }) => (
+          <form.Field key={name} name={name} validators={signUpRules[name]}>
+            {(field) => {
+              // Too long is said while typing; missing only after a try.
+              const problem = nameProblem(field.state.value, problemLabel)
+              const error = problem?.bad || (problem && attempted) ? problem.message : undefined
+              return (
+                <FormField
+                  id={ids[name]}
+                  ref={fields[name]}
+                  label={label}
+                  type="text"
+                  autoComplete={autoComplete}
+                  autoCapitalize="words"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  dir="auto"
+                  aria-describedby={NAME_HINT_ID}
+                  readOnly={pending}
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  announce={problem?.bad ? problem.message : ''}
+                  error={error}
+                />
+              )
+            }}
+          </form.Field>
+        ))}
         <form.Field
           name="email"
           validators={{

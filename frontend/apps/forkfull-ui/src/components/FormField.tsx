@@ -40,6 +40,8 @@ export function FormField({
   ...inputProps
 }: FormFieldProps) {
   const messageId = error || success || hint ? `${id}-message` : undefined
+  // A page can also describe the input with text of its own, such as a hint two fields share.
+  const describedBy = [inputProps['aria-describedby'], messageId].filter(Boolean).join(' ') || undefined
 
   let message: ReactNode = null
   if (error) {
@@ -75,7 +77,7 @@ export function FormField({
         onChange={(event) => onChange(event.target.value)}
         data-valid={success ? true : undefined}
         aria-invalid={error ? true : undefined}
-        aria-describedby={messageId}
+        aria-describedby={describedBy}
       >
         {end ? <TextField.Slot side="right">{end}</TextField.Slot> : null}
       </TextField.Root>

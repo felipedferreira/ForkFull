@@ -17,6 +17,22 @@ const COMMON_PASSWORDS = new Set([
   '11111111',
 ])
 
+export const MAX_NAME_LENGTH = 50
+
+// The form of a name that is checked and sent: no surrounding spaces, accents composed.
+export function normalizeName(value: string): string {
+  return value.trim().normalize('NFC')
+}
+
+// Any alphabet and punctuation is fine. Length is counted in code points, not UTF-16 units.
+// `bad` is false while the name is only missing, so typing shows no error.
+export function nameProblem(value: string, label: 'first name' | 'last name'): { message: string; bad: boolean } | null {
+  const name = normalizeName(value)
+  if (!name) return { message: `Enter your ${label}.`, bad: false }
+  if ([...name].length > MAX_NAME_LENGTH) return { message: `Use ${MAX_NAME_LENGTH} characters or fewer.`, bad: true }
+  return null
+}
+
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim())
 }
