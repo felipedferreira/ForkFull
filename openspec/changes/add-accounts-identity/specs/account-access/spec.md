@@ -10,7 +10,7 @@ The sign-up page SHALL create an account from a first name, a last name, an emai
 - **THEN** the cook is logged in and sent to `/welcome`
 
 #### Scenario: Invalid details
-- **WHEN** the visitor submits a missing or too long name, an invalid email, a username outside the format rules, or a password that is too short, common, or missing a digit or a symbol
+- **WHEN** the visitor submits a missing or too long name, an invalid email, a username outside the format rules, or a password that is too short or missing a digit or a symbol
 - **THEN** each field shows how to fix it and no account is requested
 
 #### Scenario: Email already in use
@@ -32,9 +32,9 @@ The sign-up page SHALL create an account from a first name, a last name, an emai
 ## ADDED Requirements
 
 ### Requirement: Password rules at sign-up
-Sign-up SHALL require a password of at least 8 characters with a digit from `0` to `9` and a symbol,
-that is not a common password in any letter case. A symbol is any character other than `a-z`, `A-Z`
-and `0-9`. The field SHALL show one problem at a time: length first, then common, then what is missing.
+Sign-up SHALL require a password of at least 8 characters with a digit from `0` to `9` and a symbol.
+A symbol is any character other than `a-z`, `A-Z` and `0-9`. The field SHALL show one problem at a time:
+length first, then what is missing.
 
 #### Scenario: Rules shown before typing
 - **WHEN** the visitor opens the sign-up page
@@ -43,10 +43,6 @@ and `0-9`. The field SHALL show one problem at a time: length first, then common
 #### Scenario: Too short
 - **WHEN** the visitor submits the password `zqkv7m!`
 - **THEN** the field says "Use at least 8 characters." and no account is requested
-
-#### Scenario: Common password
-- **WHEN** the visitor submits `password` or `P@SSW0RD`
-- **THEN** the field says "That password is easy to guess. Try random words with a number and a symbol." and no account is requested
 
 #### Scenario: No digit
 - **WHEN** the visitor submits the password `zqkvmwp!`

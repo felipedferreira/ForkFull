@@ -34,7 +34,7 @@ An arrow from A to B means A has a project reference to B. To keep it readable, 
 
 ```mermaid
 flowchart TB
-    Web[ForkFull.Web]
+    AppHost[ForkFull.AppHost] --> Web[ForkFull.Web]
 
     subgraph Modules
         Accounts
@@ -80,6 +80,7 @@ Update this diagram when you add a project or change a reference.
 
 ## Project references
 
+- `AppHost` (the local Aspire orchestrator, run from Rider or `dotnet run`) references `Web`.
 - `Web` references the five modules and both adapters.
 - Every module references `SharedKernel`.
 - Each adapter references `ForkFull.Ports`.
@@ -97,7 +98,8 @@ with a specific technology, and `Web` registers which adapter to use.
   `ForkFull.Ports`.
 - `SharedKernel` holds domain building blocks only, not ports.
 - Email and file storage adapters are separate projects under `src/Adapters/`.
-- Database adapters and migrations live inside the owning module, so its entities stay private.
+- Database adapters and migrations live inside the owning module, so its entities stay private. See
+  [Database migrations](migrations.md).
 
 Add ports for things outside the application, not for every class.
 

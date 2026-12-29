@@ -3,8 +3,6 @@ using ForkFull.Accounts.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Hosting.Internal;
 
 namespace ForkFull.Integration.Tests.Accounts;
 
@@ -112,26 +110,6 @@ public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixtu
         Assert.InRange(left!.Value, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(5));
     }
 
-    [Fact]
-    public async Task The_migrator_migrates_in_Development()
-    {
-        await using var services = await fixture.ServicesForEmptyDatabase("migrator_development");
-
-        await StartMigrator(services, Environments.Development);
-
-        Assert.Contains("AspNetUsers", await AccountTables(services));
-    }
-
-    [Fact]
-    public async Task The_migrator_does_nothing_outside_Development()
-    {
-        await using var services = await fixture.ServicesForEmptyDatabase("migrator_production");
-
-        await StartMigrator(services, Environments.Production);
-
-        Assert.Empty(await AccountTables(services));
-    }
-
     private static AccountUser User(string email, string username) => new() { Email = email, UserName = username };
 
     private static AccountUser Normalized(string email, string username)
@@ -148,17 +126,6 @@ public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixtu
         var result = await Users.CreateAsync(user, Password);
         Assert.True(result.Succeeded, result.ToString());
         return user;
-    }
-
-    private static Task StartMigrator(IServiceProvider services, string environment) =>
-        new AccountsMigrator(
-            services.GetRequiredService<IServiceScopeFactory>(),
-            new HostingEnvironment { EnvironmentName = environment }).StartAsync(CancellationToken.None);
-
-    private static async Task<List<string>> AccountTables(IServiceProvider services)
-    {
-        await using var scope = services.CreateAsyncScope();
-        return await AccountTables(scope.ServiceProvider.GetRequiredService<AccountsDbContext>());
     }
 
     private static Task<List<string>> AccountTables(AccountsDbContext database) =>

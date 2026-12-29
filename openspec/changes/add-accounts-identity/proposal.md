@@ -10,9 +10,9 @@ slices only add endpoints on top of it.
 ## What Changes
 
 - The `Accounts` module gets ASP.NET Core Identity with a PostgreSQL store and its first migration.
-- A local PostgreSQL 18 runs from Docker Compose on port 4640. The migration is applied at startup in
-  Development only.
-- **BREAKING** Passwords need at least 8 characters, a digit and a symbol, and must not be common. This
+- A local PostgreSQL 18 runs from Docker Compose on port 4640. Migrations are applied with
+  `dotnet ef database update`, not at startup.
+- **BREAKING** Passwords need at least 8 characters, a digit and a symbol. This
   replaces the earlier decision of "no character-type rules".
 - The sign-up screen applies the same password rules and explains them, so it never accepts a password
   the server would refuse for its length or characters.
@@ -47,5 +47,3 @@ characters belong to issue 2.
 - `frontend/apps/forkfull-ui`: the password rule, the password field's text on sign-up, and tests.
 - `frontend/apps/knowledge-base` and `AGENTS.md`: decisions, current state and new commands.
 - New files at the repo root: `compose.yaml` and a .NET tool manifest.
-- A third-party common-password list, embedded in the module. The owner approves the source before it
-  is downloaded.

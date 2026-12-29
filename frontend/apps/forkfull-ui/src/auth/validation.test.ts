@@ -23,11 +23,6 @@ describe('passwordProblem', () => {
     expect(passwordProblem('zqkv7m!')).toBe('Use at least 8 characters.')
   })
 
-  // "password" also lacks a number and a symbol, but asking for those would invite "password1!".
-  it.each(['password', 'PassWord', 'p@ssw0rd', 'P@SSW0RD'])('rejects the common password "%s"', (password) => {
-    expect(passwordProblem(password)).toBe('That password is easy to guess. Try random words with a number and a symbol.')
-  })
-
   it.each([
     ['zqkvmwp!', 'Add a number.'],
     ['zqkvmwp7', 'Add a symbol, like ! or ?.'],

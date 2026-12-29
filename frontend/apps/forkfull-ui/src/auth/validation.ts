@@ -7,18 +7,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export const EMAIL_PROBLEM = 'Enter an email like name@example.com.'
 
-// The backend must refuse all of these too: common-passwords.txt in the Accounts module.
-const COMMON_PASSWORDS = new Set([
-  'password',
-  '12345678',
-  '123456789',
-  'qwertyui',
-  'iloveyou',
-  'password1',
-  '11111111',
-  'p@ssw0rd',
-])
-
 export const MAX_NAME_LENGTH = 50
 
 // The form of a name that is checked and sent: no surrounding spaces, accents composed.
@@ -40,11 +28,9 @@ export function isValidEmail(value: string): boolean {
 }
 
 // Returns a fix-it message, or null when the password is acceptable. The backend has the same rules,
-// in AccountsModule.cs. Common passwords come before missing characters: telling "password" to add
-// a number and a symbol would invite "password1!".
+// in AccountsModule.cs.
 export function passwordProblem(password: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters.`
-  if (COMMON_PASSWORDS.has(password.toLowerCase())) return 'That password is easy to guess. Try random words with a number and a symbol.'
   const hasNumber = /[0-9]/.test(password)
   const hasSymbol = /[^A-Za-z0-9]/.test(password)
   if (!hasNumber && !hasSymbol) return 'Add a number and a symbol, like ! or ?.'

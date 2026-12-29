@@ -126,11 +126,9 @@ describe('SignUpPage', () => {
     const announced = () => screen.getAllByRole('status').map((status) => status.textContent)
 
     await typist.type(password(), 'password')
-    expect(announced().join('')).not.toMatch(/easy to guess/)
+    expect(announced().join('')).not.toMatch(/Add a number/)
     await typist.click(createAccount())
-    await vi.waitFor(() =>
-      expect(announced()).toContain('That password is easy to guess. Try random words with a number and a symbol.'),
-    )
+    await vi.waitFor(() => expect(announced()).toContain('Add a number and a symbol, like ! or ?.'))
 
     await typist.type(password(), 'x')
     await vi.waitFor(() => expect(announced()).toContain('Add a number and a symbol, like ! or ?.'))

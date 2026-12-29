@@ -11,8 +11,6 @@ public class PasswordRulesTests
     [InlineData("zqkv7m!", "PasswordTooShort")]
     [InlineData("zqkvmwp!", "PasswordRequiresDigit")]
     [InlineData("zqkvmwp7", "PasswordRequiresNonAlphanumeric")]
-    [InlineData("p@ssw0rd", "CommonPassword")]
-    [InlineData("P@SSW0RD", "CommonPassword")]
     public async Task Each_rule_refuses_on_its_own(string password, string code) =>
         Assert.Equal([code], await ErrorCodes(password));
 
@@ -23,20 +21,6 @@ public class PasswordRulesTests
     [InlineData("correct horse battery 9")] // a space is a symbol
     public async Task Passwords_that_meet_every_rule_are_accepted(string password) =>
         Assert.Empty(await ErrorCodes(password));
-
-    // Every entry the sign-up screen refuses (COMMON_PASSWORDS in validation.ts), and one in capitals.
-    [Theory]
-    [InlineData("password")]
-    [InlineData("12345678")]
-    [InlineData("123456789")]
-    [InlineData("qwertyui")]
-    [InlineData("iloveyou")]
-    [InlineData("password1")]
-    [InlineData("11111111")]
-    [InlineData("p@ssw0rd")]
-    [InlineData("PASSWORD1")]
-    public async Task Common_passwords_are_refused(string password) =>
-        Assert.Contains("CommonPassword", await ErrorCodes(password));
 
     private static async Task<string[]> ErrorCodes(string password)
     {

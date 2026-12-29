@@ -14,6 +14,11 @@ internal sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> opti
 
         builder.HasDefaultSchema(Schema);
 
+        // Two-factor sign-in uses email only, so phone numbers are not stored.
+        builder.Entity<AccountUser>()
+            .Ignore(nameof(AccountUser.PhoneNumber))
+            .Ignore(nameof(AccountUser.PhoneNumberConfirmed));
+
         // Identity checks for a taken email first, but two registrations at the same moment both pass that check.
         builder.Entity<AccountUser>()
             .HasIndex(user => user.NormalizedEmail)

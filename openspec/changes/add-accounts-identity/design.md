@@ -40,12 +40,15 @@ sign-up copy, which the owner can still change.
   not a project (detail).
 - **User:** a `Guid` key and no extra fields (detail).
 - **Schema:** the tables and the migrations history live in an `accounts` schema.
+- **Two-factor sign-in, when built, uses email only.** The user table holds no phone number. Not built
+  in this change.
 - **Email is unique,** enforced by Identity and by a unique index on the normalized email. Identity's
   own check alone allows two registrations at the same moment.
 - **Username characters:** `a-z`, `0-9`, `.`, `_`, `-`. Length, first and last character and reserved
   names are request validation and belong to issue 2.
 - **Local database:** a Docker Compose file. Its password is a local-only development value.
-- **Migrations** are applied at startup in Development only.
+- **Migrations** are not applied at startup. Apply them with `dotnet ef database update` (see AGENTS.md).
+  How production applies them is not decided.
 
 ### Password rules
 
@@ -58,13 +61,6 @@ sign-up copy, which the owner can still change.
 | `RequiredUniqueChars` | 1 (Identity's default) |
 
 - These replace the decision of "no character-type rules" recorded in the knowledge base.
-- **Common passwords:** a custom `IPasswordValidator` rejects them, ignoring case, from a list embedded
-  in the module. The list must include every entry the sign-up screen rejects.
-- **The list starts short.** On December 28, 2026 the owner chose to embed only the eight passwords the
-  screen refuses for now. Replacing the file with a published list later needs no code change.
-- Most entries on such lists have no symbol, so the character rules already refuse them. The list still
-  matters for entries such as `p@ssw0rd`, which meet every other rule. Tests must include one of
-  these, or they would pass without the validator.
 
 ### The sign-up screen
 
@@ -75,18 +71,14 @@ The copy and order come from the design lead.
 |---|---|
 | Hint | `At least 8 characters, a number and a symbol.` |
 | 1. Too short | `Use at least 8 characters.` |
-| 2. Common | `That password is easy to guess. Try random words with a number and a symbol.` |
-| 3. No digit | `Add a number.` |
-| 3. No symbol | `Add a symbol, like ! or ?.` |
-| 3. Neither | `Add a number and a symbol, like ! or ?.` |
+| 2. No digit | `Add a number.` |
+| 2. No symbol | `Add a symbol, like ! or ?.` |
+| 2. Neither | `Add a number and a symbol, like ! or ?.` |
 | Success | `At least 8 characters, a number and a symbol` |
 
-- **Common comes before missing characters.** Otherwise `password` would be told to add a number and a
-  symbol, which invites `password1!`. The backend uses the same sentence for a common password.
 - **Same definitions on both sides.** Identity counts only `a-z`, `A-Z` and `0-9` as letters and
   digits, so the screen uses `/[0-9]/` and `/[^A-Za-z0-9]/`. A space or an accented letter is a symbol.
   Both sides count length in UTF-16 units.
-- **The screen's short list gains `p@ssw0rd`,** its only entry that meets every other rule.
 - **No new component.** The password field keeps its single message, and uses the existing `announce`
   prop so that changes after the first attempt are read out. It is empty before the first attempt,
   then holds the current error, or the success text once the password is valid.
@@ -127,13 +119,10 @@ numbers are configuration:
 
 ## Risks / Trade-offs
 
-- [Required character types push people to predictable passwords such as `Password1!`] → a
-  published common-password list catches the usual ones, but not every variation.
-- [The starting common-password list has eight entries, so most common passwords that have a digit and a
-  symbol, such as `Password1!`, are accepted] → task 2.2 stays open until a published list is approved.
-- [A published list will be much longer than the screen's] → the server's answer wins.
-  `CreateAccountResult` has no "password refused" reason yet, so issue 2 or 7 must add one to show it
-  on the password field.
+- [Required character types push people to predictable passwords such as `Password1!`] → accepted; no
+  common-password check is made.
+- [The server may refuse a password the screen accepts] → `CreateAccountResult` has no "password
+  refused" reason yet, so issue 2 or 7 must add one to show it on the password field.
 - [Register will write to `Accounts` and then `Profiles`, and the second write can fail] → issue 2
   decides how to handle it. `Profiles` will also need the username for the public page.
 - [3 attempts is low, and anyone who knows a cook's email can lock them out for 5 minutes] → both numbers
@@ -147,6 +136,4 @@ and remove the local database with `docker compose down -v`.
 
 ## Open Questions
 
-- Which published common-password list to use. The proposed source is in [tasks.md](tasks.md), task 2.2.
-  The owner approves it, and its licence is checked, before download. The choice does not change the
-  specs or the tasks.
+- None. How migrations are applied in production is out of scope (see Non-Goals).

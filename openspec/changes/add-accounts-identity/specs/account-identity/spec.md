@@ -11,7 +11,7 @@ attempts.
 ### Requirement: Account store
 The system SHALL store accounts in PostgreSQL, in a schema named `accounts` that also holds the
 store's migration history. An account SHALL hold an email, a username and a password, and SHALL NOT
-hold the cook's first name, last name or cuisines.
+hold the cook's first name, last name, cuisines or a phone number.
 
 #### Scenario: Account saved
 - **WHEN** an account is created with a valid email, username and password
@@ -36,17 +36,6 @@ again.
 #### Scenario: Migrated twice
 - **WHEN** the migration is applied to a database that already has it
 - **THEN** it succeeds, changes nothing and leaves no migration pending
-
-### Requirement: Migration at startup
-The system SHALL apply pending migrations at startup in the Development environment only.
-
-#### Scenario: Development
-- **WHEN** the application starts in Development with a database that lacks the migration
-- **THEN** the migration is applied
-
-#### Scenario: Any other environment
-- **WHEN** the application starts in an environment other than Development
-- **THEN** no migration is applied and no table is created
 
 ### Requirement: Unique email
 The system SHALL allow an email on one account only, ignoring letter case. The database SHALL enforce
@@ -129,22 +118,6 @@ characters in a password.
 - **WHEN** the password is `7!7!7!7!`
 - **THEN** it is accepted
 
-### Requirement: Common passwords
-The system SHALL refuse a password that is on its list of common passwords, ignoring letter case. The
-list SHALL contain every password that the sign-up screen refuses as common.
-
-#### Scenario: Common password
-- **WHEN** the password is `p@ssw0rd`, which meets every other rule
-- **THEN** it is refused as a common password
-
-#### Scenario: Common password in capitals
-- **WHEN** the password is `P@SSW0RD`
-- **THEN** it is refused as a common password
-
-#### Scenario: Uncommon password
-- **WHEN** the password meets every other rule and is not on the list
-- **THEN** it is accepted
-
 ### Requirement: Account lockout
 The system SHALL lock an account when its failed attempts reach the configured maximum, for the
 configured duration. Lockout SHALL apply to new accounts.
@@ -190,3 +163,17 @@ error SHALL name the setting.
 #### Scenario: Value that is not a number
 - **WHEN** `MaxFailedAttempts` or `DurationMinutes` is `abc`
 - **THEN** startup fails with an error that names the setting
+
+## REMOVED Requirements
+
+### Requirement: Migration at startup
+**Reason**: The owner removed the migrator on December 28, 2026. The app no longer applies migrations
+when it starts.
+
+**Migration**: Apply migrations with `dotnet ef database update`, as described in AGENTS.md.
+
+### Requirement: Common passwords
+**Reason**: The owner removed the common-password list and its check on December 28, 2026. Passwords are
+checked for length, a digit and a symbol only.
+
+**Migration**: None. Accounts created before the change are unaffected.

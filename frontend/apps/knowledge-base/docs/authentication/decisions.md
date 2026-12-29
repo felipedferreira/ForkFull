@@ -49,7 +49,7 @@ directly from the behavior.
 | App addresses and official-sounding names cannot be usernames | A public page must never clash with an app page |
 | A failed username check does not block sign-up | Creating the account is what finally decides |
 | Sign-up says when an email is already registered | The cook needs to know why the account was not created. See the open question on enumeration |
-| Passwords need at least 8 characters, a digit and a symbol, and must not be common. No uppercase or lowercase letter is required. Decided December 28, 2026 | The screen and the backend apply the same rules |
+| Passwords need at least 8 characters and a digit and a symbol. No uppercase or lowercase letter is required. Decided December 28, 2026 | The screen and the backend apply the same rules |
 
 ### Accounts backend
 
@@ -62,8 +62,7 @@ Decided December 27, 2026, except where noted.
 | `Profiles` stores first name, last name and cuisines. `Accounts` stores only email, username and password | `Accounts` holds only what signs a cook in |
 | An email belongs to one account, whatever its letter case, and the database enforces it too | Two registrations at the same moment would both pass a check in code |
 | 3 failed attempts lock an account for 5 minutes. Both numbers are configuration | They can change without a code change |
-| The common-password list starts with the eight passwords the sign-up screen refuses. Decided December 28, 2026 | A longer published list needs its source approved first |
-| Migrations run at startup in Development only | How to run them in production is not decided |
+| Migrations are not applied at startup. Apply them by hand with `dotnet ef database update` | How production applies them is not decided |
 
 ### Look
 
@@ -104,6 +103,14 @@ Replaced on December 28, 2026.
 | Earlier decision | Now |
 |---|---|
 | Passwords need 8 characters and must not be common; no character-type rules | They also need a digit and a symbol |
+
+### Common-password check
+
+Replaced on December 28, 2026. No reason was recorded.
+
+| Earlier decision | Now |
+|---|---|
+| Passwords must not be common, from a list of eight entries, on the sign-up screen and in the backend | Removed. Passwords are checked for length, a digit and a symbol only |
 
 ### Earlier looks
 
@@ -156,7 +163,6 @@ prototype. These are the plans it held that no longer apply.
   in" changes are still open ([issue #3](https://github.com/felipedferreira/ForkFull/issues/3)).
   Tokens are parked ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
 - **Abuse protection:** rate limits for sign-in, recovery and the username check.
-- **Common-password list:** which published list replaces the eight starting entries.
 - **Account enumeration:** recovery does not reveal whether an email is registered, but sign-up
   does. Accept that with rate limiting, or change sign-up to rely on email verification.
 - **Reset link:** the screen for setting a new password is designed but not built. How long a link

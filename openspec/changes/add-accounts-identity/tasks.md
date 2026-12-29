@@ -11,8 +11,6 @@ password check in line with it. What to build is in [specs/](specs/); how is in 
 - **Uncommitted work.** `feat/accounts-identity` holds uncommitted frontend, docs and OpenSpec work.
   Groups 4 and 5 edit some of the same files, so ask how to handle it before starting.
 - **Docker.** Group 3 needs Docker running and pulls `postgres:18`. Ask before starting either.
-- **Common-password list.** Do not download it until the owner approves the source (2.2). On December 28,
-  2026 the owner chose a short list for now: the eight passwords in `Common_passwords_are_refused`.
 - **Commits.** Do not commit, push or open a pull request until asked. Then use the `commit-code`
   skill. Each group has a suggested message.
 
@@ -120,17 +118,15 @@ Suggested commit: `feat(accounts): set up Identity with configurable lockout`
 ## 2. Password rules
 
 **Files**, in `backend/src/Modules/Accounts/ForkFull.Accounts/` unless noted:
-- Create: `Passwords/CommonPasswordValidator.cs`, `Passwords/common-passwords.txt`, `Passwords/THIRD-PARTY-NOTICES.md`
 - Create: `backend/tests/ForkFull.Unit.Tests/Accounts/PasswordRulesTests.cs`
-- Modify: `AccountsModule.cs`, `ForkFull.Accounts.csproj` (`EmbeddedResource`)
 
 **Interfaces:**
 - Consumes: `AccountsServices.Build`, `AccountUser`
-- Produces: `internal sealed class CommonPasswordValidator : IPasswordValidator<AccountUser>`, error code `CommonPassword`, description `That password is easy to guess. Try random words with a number and a symbol.`
+- Produces: none. Passwords are checked by Identity's options only.
 
 - [x] 2.1 Write the failing tests below in `PasswordRulesTests.cs`. Verify: they fail, because Identity's default rules still apply and nothing checks for common passwords
-- [ ] 2.2 Get the list. Ask the owner to approve the source before downloading. Proposed: `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt` in `danielmiessler/SecLists` (about 0.8 MB, MIT). Verify: it is saved as `common-passwords.txt`, contains the eight different passwords in `Common_passwords_are_refused` (append any that are missing), and `THIRD-PARTY-NOTICES.md` records its source and licence
-- [x] 2.3 Set the password options from the design and register the validator with `AddPasswordValidator<CommonPasswordValidator>()`. Load the embedded list once into a `HashSet<string>` with `StringComparer.OrdinalIgnoreCase`. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes
+- 2.2 Removed on December 28, 2026, on the owner's instruction. No common-password list is used, so none is downloaded.
+- [x] 2.3 Set the password options from the design. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes. The validator and its registration were removed later, with the list (see 2.2).
 
 A helper `Task<string[]> ErrorCodes(string password)` resolves `UserManager<AccountUser>` in a scope,
 runs every entry of `manager.PasswordValidators` and returns the error codes. Each refused password
@@ -141,8 +137,6 @@ breaks one rule only, so the test shows which rule refused it.
 [InlineData("zqkv7m!", "PasswordTooShort")]                    // 7 characters
 [InlineData("zqkvmwp!", "PasswordRequiresDigit")]
 [InlineData("zqkvmwp7", "PasswordRequiresNonAlphanumeric")]
-[InlineData("p@ssw0rd", "CommonPassword")]                     // meets every other rule
-[InlineData("P@SSW0RD", "CommonPassword")]
 public async Task Each_rule_refuses_on_its_own(string password, string code) =>
     Assert.Equal([code], await ErrorCodes(password));
 
@@ -154,13 +148,6 @@ public async Task Each_rule_refuses_on_its_own(string password, string code) =>
 public async Task Passwords_that_meet_every_rule_are_accepted(string password) =>
     Assert.Empty(await ErrorCodes(password));
 
-// Every entry the sign-up screen refuses, and one in capitals.
-[Theory]
-[InlineData("password")] [InlineData("12345678")] [InlineData("123456789")] [InlineData("qwertyui")]
-[InlineData("iloveyou")] [InlineData("password1")] [InlineData("11111111")] [InlineData("p@ssw0rd")]
-[InlineData("PASSWORD1")]
-public async Task Common_passwords_are_refused(string password) =>
-    Assert.Contains("CommonPassword", await ErrorCodes(password));
 ```
 
 Suggested commit: `feat(accounts): add the password rules`
@@ -169,7 +156,7 @@ Suggested commit: `feat(accounts): add the password rules`
 
 **Files:**
 - Create: `compose.yaml` and a `dotnet-ef` tool manifest at the repo root
-- Create, in `backend/src/Modules/Accounts/ForkFull.Accounts/Persistence/`: `AccountsMigrator.cs`, `Migrations/` (generated)
+- Create, in `backend/src/Modules/Accounts/ForkFull.Accounts/Persistence/`: `Migrations/` (generated)
 - Create: `backend/tests/ForkFull.Integration.Tests/Accounts/AccountStoreTests.cs`
 - Modify, in `backend/src/ForkFull.Web/`: `Program.cs`, `ForkFull.Web.csproj`, `appsettings.json`, `appsettings.Development.json`
 - Modify: `AccountsModule.cs`, `ForkFull.Integration.Tests.csproj`
@@ -177,14 +164,14 @@ Suggested commit: `feat(accounts): add the password rules`
 
 **Interfaces:**
 - Consumes: `AddAccountsModule`, `AccountsDbContext`, `AccountUser`
-- Produces: `internal sealed class AccountsMigrator(IServiceScopeFactory scopes, IHostEnvironment environment) : IHostedService`, registered by `AddAccountsModule`; migration `InitialIdentity`
+- Produces: migration `InitialIdentity`. There is no migrator: migrations are applied with `dotnet ef database update`.
 
 - [x] 3.1 Write the failing tests in the table below. Add `Testcontainers.PostgreSql` 4.17.0. A class fixture (`IAsyncLifetime`) starts `new PostgreSqlBuilder("postgres:18").Build()`, builds the module's services with that connection string and calls `Database.MigrateAsync()`. Each test uses its own email and username. Verify: the project does not build, because `AccountsMigrator` does not exist
 - [x] 3.2 Wire the app: `Program.cs` calls `builder.Services.AddAccountsModule(builder.Configuration)`. `appsettings.json` gets the `Accounts:Lockout` block from the design. `appsettings.Development.json` gets `ConnectionStrings:ForkFull` = `Host=localhost;Port=4640;Database=forkfull;Username=forkfull;Password=forkfull_local`. Verify: `dotnet build backend/src/ForkFull.Web` passes (the tests from 3.1 do not build until 3.5)
 - [x] 3.3 Create `compose.yaml`: `postgres:18` with the same database, user and password, published on `127.0.0.1:4640:5432`, with a named volume at `/var/lib/postgresql`. Ask the owner before starting Docker. Verify: after `docker compose up -d`, `docker compose ps` shows PostgreSQL running on port 4640
 - [x] 3.4 Create the migration with the command below. Verify: `Persistence/Migrations/` holds `InitialIdentity`, and its generated `public partial class` is changed to `internal`
-- [x] 3.5 Implement `AccountsMigrator`: in `StartAsync`, when `environment.IsDevelopment()`, create a scope and call `Database.MigrateAsync`. Verify: `dotnet test backend/ForkFull.slnx` passes, including `Only_the_module_class_is_public`
-- [x] 3.6 Run the app with `dotnet run --project backend/src/ForkFull.Web`. Verify: it starts on http://localhost:4610 and the log shows `InitialIdentity` applied; a second run starts and applies nothing
+- [x] 3.5 Removed on December 28, 2026, on the owner's instruction: `AccountsMigrator`, its registration and its two tests. Verify: `dotnet build backend/ForkFull.slnx` passes, and the unit and integration tests pass
+- [x] 3.6 Apply the migration with `dotnet ef database update` (AGENTS.md), then run the app with `dotnet run --project backend/src/ForkFull.Web`. Verify: `accounts.__EFMigrationsHistory` lists `InitialIdentity`, and the app starts on http://localhost:4610
 - [x] 3.7 Run the app with the environment variable `Accounts__Lockout__MaxFailedAttempts` set to `0`, then remove the variable. Verify: the app does not start, and the error names `MaxFailedAttempts`
 
 | Test | Assertion |
@@ -197,8 +184,6 @@ Suggested commit: `feat(accounts): add the password rules`
 | `The_database_refuses_a_duplicate_email` | adding two users with one `NormalizedEmail` straight through the context throws `DbUpdateException` |
 | `A_username_with_capitals_is_refused` | `CreateAsync` with `CookOne` fails with `InvalidUserName` |
 | `The_third_failed_attempt_locks_the_account` | after 2 `AccessFailedAsync` calls `IsLockedOutAsync` is `false`; after the third it is `true`, and `LockoutEnd` is about 5 minutes away |
-| `The_migrator_migrates_in_Development` | with a `Development` environment and an empty database, `StartAsync` creates `AspNetUsers` |
-| `The_migrator_does_nothing_outside_Development` | with a `Production` environment and another empty database, `StartAsync` creates no tables |
 
 For 3.4, add `Microsoft.EntityFrameworkCore.Design` 10.0.16 to `ForkFull.Web` with
 `PrivateAssets="all"`, install `dotnet-ef` 10.0.16 as a local tool, then run from the repo root:
@@ -216,8 +201,8 @@ Suggested commit: `feat(accounts): add the PostgreSQL store and first migration`
 **Files**, in `frontend/apps/forkfull-ui/src/auth/`: `validation.ts`, `validation.test.ts`,
 `pages/SignUpPage.tsx`, `pages/SignUpPage.test.tsx`. The copy and check order are in the design.
 
-- [x] 4.1 Write the failing tests in `validation.test.ts`: one for each message in the design, `password` and `P@SSW0RD` both reported as common, and `zqkvmw7!`, `ZQKVMW7!` and `correct horse battery 9` accepted. Replace `kx7mq2vz` and `kx7mq2v`, which no longer show what they test. Verify: `bun run test` fails on the new cases only
-- [x] 4.2 Update `passwordProblem` in `validation.ts`, and add `p@ssw0rd` to `COMMON_PASSWORDS`. Verify: `validation.test.ts` passes
+- [x] 4.1 Write the failing tests in `validation.test.ts`: one for each message in the design, and `zqkvmw7!`, `ZQKVMW7!` and `correct horse battery 9` accepted. Replace `kx7mq2vz` and `kx7mq2v`, which no longer show what they test. Verify: `bun run test` fails on the new cases only
+- [x] 4.2 Update `passwordProblem` in `validation.ts`. Verify: `validation.test.ts` passes. The common-password list was removed on December 28, 2026 (see 2.2).
 - [x] 4.3 Update the hint and success text in `SignUpPage.tsx`, and pass `announce` as the design describes. In `SignUpPage.test.tsx`, replace the passwords `kx7mq2vz` and `testpass123` with `zqkvmw7!`, and add tests for the hint, for a refused password that requests no account, and for the status text changing from one problem to the next. Log-in tests stay as they are. Verify: `bun run check` passes from `frontend/`
 - [x] 4.4 Check the password field in the browser at 320px and 375px, in light and dark, and at 320px with 200% text. Verify: the hint and every error wrap without clipping or horizontal scroll
 
@@ -232,12 +217,13 @@ Suggested commit: `feat(ui): ask for a number and a symbol in passwords`
 - [x] 5.2 Update the status table and the password rule in `overview.md`, along with its line saying the `Accounts` module has no code, and rewrite "Current state" in `architecture.md`. Verify: neither page says there is no database, no tests or no required character types
 - [x] 5.3 In `AGENTS.md`, add `docker compose up -d` (PostgreSQL, port 4640), that integration tests need Docker, and the migration command. Verify: each command runs as written
 - [x] 5.4 Build the docs. Verify: `bun run lint`, `bun run typecheck` and `bun run build` pass in `frontend/apps/knowledge-base/`
+- [x] 5.5 Update the docs for the removals: `AGENTS.md` and `docs/migrations.md` say the app applies migrations at startup, which is no longer true, and `decisions.md` and `overview.md` mention the common-password check. Verify: `bun run lint`, `bun run typecheck` and `bun run build` pass in `frontend/apps/knowledge-base/`, and the commands in AGENTS.md run as written
 
 Suggested commit: `docs: record the Accounts identity decisions`
 
 ## 6. Final check
 
-- [x] 6.1 Run everything together. Verify: `dotnet build backend/ForkFull.slnx`, `dotnet test backend/ForkFull.slnx` and, from `frontend/`, `bun run check` all pass
+- [x] 6.1 Run everything together. The integration tests failed with dropped database connections, so their fixture turns connection pooling off (see `AccountStoreFixture.cs`). `dotnet test backend/ForkFull.slnx` passes; the architecture and end-to-end projects have no tests yet. Verify: `dotnet build backend/ForkFull.slnx`, `dotnet test backend/ForkFull.slnx` and, from `frontend/`, `bun run check` all pass
 
 ## Workflow follow-up
 

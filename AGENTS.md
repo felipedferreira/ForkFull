@@ -16,15 +16,19 @@ Read [the architecture doc](frontend/apps/knowledge-base/docs/architecture.md) b
 Backend, from the repo root:
 
 - Build: `dotnet build backend/ForkFull.slnx`
-- Run: `dotnet run --project backend/src/ForkFull.Web` (http://localhost:4610;
-  add `--launch-profile https` for https://localhost:4611 as well)
+- Run: `dotnet run --project backend/src/ForkFull.Web --launch-profile https` (https://localhost:4611 and
+  http://localhost:4610)
 - Test one category: `dotnet test backend/tests/ForkFull.Unit.Tests`
   (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
-- Start the local database: `docker compose up -d` (PostgreSQL on port 4640). The app needs it to start,
-  and applies pending migrations itself in Development.
+- Start the local database and the API: `dotnet run --project backend/src/ForkFull.AppHost` (Docker must be
+  running; the AppHost starts PostgreSQL on port 4640, applies pending Accounts migrations, then starts the API).
+- Apply pending migrations to the local database (run `dotnet tool restore` first). The app does not apply
+  them at startup:
+  `dotnet ef database update --project backend/src/Modules/Accounts/ForkFull.Accounts --startup-project backend/src/ForkFull.Web --context AccountsDbContext`
 - Add a migration to `Accounts` (once per clone, run `dotnet tool restore` first), then make the
   generated migration class `internal`:
   `dotnet ef migrations add <Name> --project backend/src/Modules/Accounts/ForkFull.Accounts --startup-project backend/src/ForkFull.Web --context AccountsDbContext --output-dir Persistence/Migrations`
+- Apply, undo or troubleshoot migrations: [the migrations guide](frontend/apps/knowledge-base/docs/migrations.md)
 
 The frontend apps are a Bun workspace. Run `bun install` once, from `frontend/`;
 there is one lock file, `frontend/bun.lock`.

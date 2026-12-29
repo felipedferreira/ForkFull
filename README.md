@@ -3,12 +3,13 @@
 A social network for cooks. Create your page, organize recipes into your own categories,
 follow other cooks, and see their new recipes in your feed.
 
-> **Status:** early setup. The backend is an empty modular-monolith shell and the frontend
-> is a "Coming soon" page. None of the features above work yet.
+> **Status:** early setup. The backend can store accounts but has no endpoints, and the sign-up and
+> log-in screens are not connected to it. None of the features above work yet.
 
 ## Tech stack
 
 - **Backend:** ASP.NET Core on .NET 10, organized as a modular monolith with ports and adapters
+- **Database:** PostgreSQL 18, with Entity Framework Core
 - **Frontend:** React, TypeScript and Vite, with TanStack Router and TanStack Form
 - **Knowledge base:** Docusaurus
 
@@ -16,6 +17,7 @@ follow other cooks, and see their new recipes in your feed.
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Bun](https://bun.sh)
+- [Docker](https://www.docker.com/products/docker-desktop/), for the local database and the integration tests
 
 ## Getting started
 
@@ -25,11 +27,14 @@ Clone the repository, then run these from its root.
 
 ```bash
 dotnet build backend/ForkFull.slnx
-dotnet run --project backend/src/ForkFull.Web
+dotnet run --project backend/src/ForkFull.AppHost
 ```
 
-The API runs at http://localhost:4610 and has no endpoints yet. Add `--launch-profile https`
-to also serve https://localhost:4611.
+The AppHost starts PostgreSQL on port 4640 in Docker, then the API. Keep it running while you work. The
+app does not apply migrations at startup, so apply them with the steps in
+[Database migrations](frontend/apps/knowledge-base/docs/migrations.md).
+
+The API runs at http://localhost:4610 and https://localhost:4611, and has no endpoints yet.
 
 ### Frontend
 
@@ -77,6 +82,7 @@ frontend/
 ## Documentation
 
 - [Architecture](frontend/apps/knowledge-base/docs/architecture.md)
+- [Database migrations](frontend/apps/knowledge-base/docs/migrations.md)
 - [AGENTS.md](AGENTS.md): instructions for AI coding agents
 - [UI/UX design lead](.agents/agents/ui-ux-designer.md): the design role agents use for UI work
 

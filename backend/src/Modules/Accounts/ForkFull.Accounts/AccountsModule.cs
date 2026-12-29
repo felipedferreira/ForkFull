@@ -1,4 +1,3 @@
-using ForkFull.Accounts.Passwords;
 using ForkFull.Accounts.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +22,6 @@ public static class AccountsModule
         services.AddDbContext<AccountsDbContext>(options => options.UseNpgsql(
             connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AccountsDbContext.Schema)));
-        services.AddHostedService<AccountsMigrator>();
 
         services.AddOptions<AccountsLockoutOptions>()
             .Bind(configuration.GetSection(AccountsLockoutOptions.Section))
@@ -36,8 +34,7 @@ public static class AccountsModule
             .ValidateOnStart();
 
         services.AddIdentityCore<AccountUser>(ConfigureIdentity)
-            .AddEntityFrameworkStores<AccountsDbContext>()
-            .AddPasswordValidator<CommonPasswordValidator>();
+            .AddEntityFrameworkStores<AccountsDbContext>();
 
         services.AddOptions<IdentityOptions>()
             .Configure<IOptions<AccountsLockoutOptions>>((identity, lockout) =>

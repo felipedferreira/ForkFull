@@ -18,7 +18,11 @@ public sealed class AccountStoreFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
-        Services = BuildServices(_postgres.GetConnectionString());
+        // Pooling is off. With it on, a connection left idle between tests was sometimes aborted on Docker
+        // Desktop for Windows, and the next test failed with "The I/O operation has been aborted". The cause
+        // is not confirmed; with pooling off, 30 runs in a row passed, against about one failure in six before.
+        var connectionString = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Pooling = false }.ConnectionString;
+        Services = BuildServices(connectionString);
 
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.MigrateAsync();
@@ -28,18 +32,6 @@ public sealed class AccountStoreFixture : IAsyncLifetime
     {
         await Services.DisposeAsync();
         await _postgres.DisposeAsync();
-    }
-
-    public async Task<ServiceProvider> ServicesForEmptyDatabase(string name)
-    {
-        await using (var connection = new NpgsqlConnection(_postgres.GetConnectionString()))
-        {
-            await connection.OpenAsync();
-            await using var command = new NpgsqlCommand($"CREATE DATABASE {name}", connection);
-            await command.ExecuteNonQueryAsync();
-        }
-
-        return BuildServices(new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Database = name }.ConnectionString);
     }
 
     private static ServiceProvider BuildServices(string connectionString) =>

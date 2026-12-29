@@ -11,10 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Passwords\common-passwords.txt" LogicalName="common-passwords.txt" />
-  </ItemGroup>
-
-  <ItemGroup>
     <InternalsVisibleTo Include="ForkFull.Unit.Tests" />
     <InternalsVisibleTo Include="ForkFull.Integration.Tests" />
   </ItemGroup>
