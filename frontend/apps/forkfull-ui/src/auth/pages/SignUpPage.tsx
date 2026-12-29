@@ -99,7 +99,7 @@ export function SignUpPage() {
   if (handleTaken) handleError = suggestions.length > 0 ? 'That username is taken. Try one of these:' : 'That username is taken. Try another.'
   else if (problem?.bad || (problem && attempted)) handleError = problem.message
 
-  const passwordOk = passwordProblem(password) === null
+  const passwordSuccess = passwordProblem(password) === null ? 'At least 8 characters, a number and a symbol' : undefined
   // Settled results only; "Checking…" and the plain hint are not read out.
   let announce = ''
   if (handleTaken || problem?.bad) announce = handleError ?? ''
@@ -240,9 +240,11 @@ export function SignUpPage() {
               readOnly={pending}
               value={field.state.value}
               onChange={field.handleChange}
-              hint="At least 8 characters."
-              success={passwordOk ? 'At least 8 characters' : undefined}
+              hint="At least 8 characters, a number and a symbol."
+              success={passwordSuccess}
               error={visibleError(field.state.meta.errors, attempted)}
+              // Several problems can follow each other while typing, so each new one is read out.
+              announce={attempted ? (visibleError(field.state.meta.errors, attempted) ?? passwordSuccess ?? '') : ''}
             />
           )}
         </form.Field>

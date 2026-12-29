@@ -14,16 +14,26 @@ describe('isValidEmail', () => {
 })
 
 describe('passwordProblem', () => {
-  it('accepts a password of the minimum length', () => {
-    expect(passwordProblem('kx7mq2vz')).toBeNull()
+  // No uppercase letter, no lowercase letter, few different characters, and a space as the symbol.
+  it.each(['zqkvmw7!', 'ZQKVMW7!', '7!7!7!7!', 'correct horse battery 9'])('accepts "%s"', (password) => {
+    expect(passwordProblem(password)).toBeNull()
   })
 
-  it('asks for more characters when the password is too short', () => {
-    expect(passwordProblem('kx7mq2v')).toBe('Use at least 8 characters.')
+  it('asks for more characters when only the length is wrong', () => {
+    expect(passwordProblem('zqkv7m!')).toBe('Use at least 8 characters.')
   })
 
-  it('rejects a common password, whatever its case', () => {
-    expect(passwordProblem('PassWord')).toMatch(/easy to guess/)
+  // "password" also lacks a number and a symbol, but asking for those would invite "password1!".
+  it.each(['password', 'PassWord', 'p@ssw0rd', 'P@SSW0RD'])('rejects the common password "%s"', (password) => {
+    expect(passwordProblem(password)).toBe('That password is easy to guess. Try random words with a number and a symbol.')
+  })
+
+  it.each([
+    ['zqkvmwp!', 'Add a number.'],
+    ['zqkvmwp7', 'Add a symbol, like ! or ?.'],
+    ['zqkvmwpx', 'Add a number and a symbol, like ! or ?.'],
+  ])('says what "%s" is missing', (password, message) => {
+    expect(passwordProblem(password)).toBe(message)
   })
 })
 

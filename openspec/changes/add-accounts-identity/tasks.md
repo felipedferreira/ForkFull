@@ -216,10 +216,10 @@ Suggested commit: `feat(accounts): add the PostgreSQL store and first migration`
 **Files**, in `frontend/apps/forkfull-ui/src/auth/`: `validation.ts`, `validation.test.ts`,
 `pages/SignUpPage.tsx`, `pages/SignUpPage.test.tsx`. The copy and check order are in the design.
 
-- [ ] 4.1 Write the failing tests in `validation.test.ts`: one for each message in the design, `password` and `P@SSW0RD` both reported as common, and `zqkvmw7!`, `ZQKVMW7!` and `correct horse battery 9` accepted. Replace `kx7mq2vz` and `kx7mq2v`, which no longer show what they test. Verify: `bun run test` fails on the new cases only
-- [ ] 4.2 Update `passwordProblem` in `validation.ts`, and add `p@ssw0rd` to `COMMON_PASSWORDS`. Verify: `validation.test.ts` passes
-- [ ] 4.3 Update the hint and success text in `SignUpPage.tsx`, and pass `announce` as the design describes. In `SignUpPage.test.tsx`, replace the passwords `kx7mq2vz` and `testpass123` with `zqkvmw7!`, and add tests for the hint, for a refused password that requests no account, and for the status text changing from one problem to the next. Log-in tests stay as they are. Verify: `bun run check` passes from `frontend/`
-- [ ] 4.4 Check the password field in the browser at 320px and 375px, in light and dark, and at 320px with 200% text. Verify: the hint and every error wrap without clipping or horizontal scroll
+- [x] 4.1 Write the failing tests in `validation.test.ts`: one for each message in the design, `password` and `P@SSW0RD` both reported as common, and `zqkvmw7!`, `ZQKVMW7!` and `correct horse battery 9` accepted. Replace `kx7mq2vz` and `kx7mq2v`, which no longer show what they test. Verify: `bun run test` fails on the new cases only
+- [x] 4.2 Update `passwordProblem` in `validation.ts`, and add `p@ssw0rd` to `COMMON_PASSWORDS`. Verify: `validation.test.ts` passes
+- [x] 4.3 Update the hint and success text in `SignUpPage.tsx`, and pass `announce` as the design describes. In `SignUpPage.test.tsx`, replace the passwords `kx7mq2vz` and `testpass123` with `zqkvmw7!`, and add tests for the hint, for a refused password that requests no account, and for the status text changing from one problem to the next. Log-in tests stay as they are. Verify: `bun run check` passes from `frontend/`
+- [x] 4.4 Check the password field in the browser at 320px and 375px, in light and dark, and at 320px with 200% text. Verify: the hint and every error wrap without clipping or horizontal scroll
 
 Suggested commit: `feat(ui): ask for a number and a symbol in passwords`
 
