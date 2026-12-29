@@ -23,6 +23,7 @@ public static class AccountsModule
         services.AddDbContext<AccountsDbContext>(options => options.UseNpgsql(
             connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AccountsDbContext.Schema)));
+        services.AddHostedService<AccountsMigrator>();
 
         services.AddOptions<AccountsLockoutOptions>()
             .Bind(configuration.GetSection(AccountsLockoutOptions.Section))
