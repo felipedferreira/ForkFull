@@ -1,3 +1,4 @@
+using ForkFull.Accounts.Passwords;
 using ForkFull.Accounts.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -34,7 +35,8 @@ public static class AccountsModule
             .ValidateOnStart();
 
         services.AddIdentityCore<AccountUser>(ConfigureIdentity)
-            .AddEntityFrameworkStores<AccountsDbContext>();
+            .AddEntityFrameworkStores<AccountsDbContext>()
+            .AddPasswordValidator<CommonPasswordValidator>();
 
         services.AddOptions<IdentityOptions>()
             .Configure<IOptions<AccountsLockoutOptions>>((identity, lockout) =>
@@ -51,5 +53,13 @@ public static class AccountsModule
     {
         identity.User.RequireUniqueEmail = true;
         identity.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyz0123456789._-";
+
+        // The sign-up screen checks the same rules, in validation.ts. Change both together.
+        identity.Password.RequiredLength = 8;
+        identity.Password.RequireDigit = true;
+        identity.Password.RequireNonAlphanumeric = true;
+        identity.Password.RequireLowercase = false;
+        identity.Password.RequireUppercase = false;
+        identity.Password.RequiredUniqueChars = 1;
     }
 }

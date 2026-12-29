@@ -11,7 +11,8 @@ password check in line with it. What to build is in [specs/](specs/); how is in 
 - **Uncommitted work.** `feat/accounts-identity` holds uncommitted frontend, docs and OpenSpec work.
   Groups 4 and 5 edit some of the same files, so ask how to handle it before starting.
 - **Docker.** Group 3 needs Docker running and pulls `postgres:18`. Ask before starting either.
-- **Common-password list.** Do not download it until the owner approves the source (2.2).
+- **Common-password list.** Do not download it until the owner approves the source (2.2). On December 28,
+  2026 the owner chose a short list for now: the eight passwords in `Common_passwords_are_refused`.
 - **Commits.** Do not commit, push or open a pull request until asked. Then use the `commit-code`
   skill. Each group has a suggested message.
 
@@ -127,9 +128,9 @@ Suggested commit: `feat(accounts): set up Identity with configurable lockout`
 - Consumes: `AccountsServices.Build`, `AccountUser`
 - Produces: `internal sealed class CommonPasswordValidator : IPasswordValidator<AccountUser>`, error code `CommonPassword`, description `That password is easy to guess. Try random words with a number and a symbol.`
 
-- [ ] 2.1 Write the failing tests below in `PasswordRulesTests.cs`. Verify: they fail, because Identity's default rules still apply and nothing checks for common passwords
+- [x] 2.1 Write the failing tests below in `PasswordRulesTests.cs`. Verify: they fail, because Identity's default rules still apply and nothing checks for common passwords
 - [ ] 2.2 Get the list. Ask the owner to approve the source before downloading. Proposed: `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt` in `danielmiessler/SecLists` (about 0.8 MB, MIT). Verify: it is saved as `common-passwords.txt`, contains the eight different passwords in `Common_passwords_are_refused` (append any that are missing), and `THIRD-PARTY-NOTICES.md` records its source and licence
-- [ ] 2.3 Set the password options from the design and register the validator with `AddPasswordValidator<CommonPasswordValidator>()`. Load the embedded list once into a `HashSet<string>` with `StringComparer.OrdinalIgnoreCase`. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes
+- [x] 2.3 Set the password options from the design and register the validator with `AddPasswordValidator<CommonPasswordValidator>()`. Load the embedded list once into a `HashSet<string>` with `StringComparer.OrdinalIgnoreCase`. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes
 
 A helper `Task<string[]> ErrorCodes(string password)` resolves `UserManager<AccountUser>` in a scope,
 runs every entry of `manager.PasswordValidators` and returns the error codes. Each refused password

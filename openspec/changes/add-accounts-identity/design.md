@@ -59,8 +59,9 @@ sign-up copy, which the owner can still change.
 
 - These replace the decision of "no character-type rules" recorded in the knowledge base.
 - **Common passwords:** a custom `IPasswordValidator` rejects them, ignoring case, from a list embedded
-  in the module. The list must include every entry the sign-up screen rejects. The owner approves the
-  source before it is downloaded.
+  in the module. The list must include every entry the sign-up screen rejects.
+- **The list starts short.** On December 28, 2026 the owner chose to embed only the eight passwords the
+  screen refuses for now. Replacing the file with a published list later needs no code change.
 - Most entries on such lists have no symbol, so the character rules already refuse them. The list still
   matters for entries such as `p@ssw0rd`, which meet every other rule. Tests must include one of
   these, or they would pass without the validator.
@@ -126,9 +127,11 @@ numbers are configuration:
 
 ## Risks / Trade-offs
 
-- [Required character types push people to predictable passwords such as `Password1!`] → the
-  common-password list catches the usual ones, but not every variation.
-- [The server's common-password list is much longer than the screen's] → the server's answer wins.
+- [Required character types push people to predictable passwords such as `Password1!`] → a
+  published common-password list catches the usual ones, but not every variation.
+- [The starting common-password list has eight entries, so most common passwords that have a digit and a
+  symbol, such as `Password1!`, are accepted] → task 2.2 stays open until a published list is approved.
+- [A published list will be much longer than the screen's] → the server's answer wins.
   `CreateAccountResult` has no "password refused" reason yet, so issue 2 or 7 must add one to show it
   on the password field.
 - [Register will write to `Accounts` and then `Profiles`, and the second write can fail] → issue 2
