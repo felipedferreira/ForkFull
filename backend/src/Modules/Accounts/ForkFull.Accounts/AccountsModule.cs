@@ -1,0 +1,55 @@
+using ForkFull.Accounts.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace ForkFull.Accounts;
+
+public static class AccountsModule
+{
+    private const string ConnectionStringName = "ForkFull";
+
+    public static IServiceCollection AddAccountsModule(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString(ConnectionStringName);
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException($"The setting ConnectionStrings:{ConnectionStringName} is missing.");
+        }
+
+        services.AddDbContext<AccountsDbContext>(options => options.UseNpgsql(
+            connectionString,
+            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AccountsDbContext.Schema)));
+
+        services.AddOptions<AccountsLockoutOptions>()
+            .Bind(configuration.GetSection(AccountsLockoutOptions.Section))
+            .Validate(
+                lockout => lockout.MaxFailedAttempts >= 1,
+                $"{AccountsLockoutOptions.Section}:{nameof(AccountsLockoutOptions.MaxFailedAttempts)} must be 1 or more.")
+            .Validate(
+                lockout => lockout.DurationMinutes >= 1,
+                $"{AccountsLockoutOptions.Section}:{nameof(AccountsLockoutOptions.DurationMinutes)} must be 1 or more.")
+            .ValidateOnStart();
+
+        services.AddIdentityCore<AccountUser>(ConfigureIdentity)
+            .AddEntityFrameworkStores<AccountsDbContext>();
+
+        services.AddOptions<IdentityOptions>()
+            .Configure<IOptions<AccountsLockoutOptions>>((identity, lockout) =>
+            {
+                identity.Lockout.AllowedForNewUsers = true;
+                identity.Lockout.MaxFailedAccessAttempts = lockout.Value.MaxFailedAttempts;
+                identity.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockout.Value.DurationMinutes);
+            });
+
+        return services;
+    }
+
+    private static void ConfigureIdentity(IdentityOptions identity)
+    {
+        identity.User.RequireUniqueEmail = true;
+        identity.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyz0123456789._-";
+    }
+}

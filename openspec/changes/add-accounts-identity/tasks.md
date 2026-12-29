@@ -37,9 +37,9 @@ password check in line with it. What to build is in [specs/](specs/); how is in 
 - `internal sealed class AccountsLockoutOptions`: `const string Section = "Accounts:Lockout"`, `int MaxFailedAttempts = 3`, `int DurationMinutes = 5`
 - Test helper `static ServiceProvider AccountsServices.Build(params (string Key, string Value)[] settings)`: in-memory configuration with a dummy `ConnectionStrings:ForkFull` (nothing connects), plus `AddLogging()` and `AddAccountsModule`
 
-- [ ] 1.1 Set up the csproj: `<FrameworkReference Include="Microsoft.AspNetCore.App" />`, the packages `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4, and `InternalsVisibleTo` for `ForkFull.Unit.Tests` and `ForkFull.Integration.Tests`. Verify: `dotnet build backend/ForkFull.slnx` passes
-- [ ] 1.2 Write the failing tests below in `AccountsModuleTests.cs`. Verify: the test project does not build, because `AddAccountsModule` does not exist
-- [ ] 1.3 Implement the interfaces above, as described under the tests. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes
+- [x] 1.1 Set up the csproj: `<FrameworkReference Include="Microsoft.AspNetCore.App" />`, the packages `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4, and `InternalsVisibleTo` for `ForkFull.Unit.Tests` and `ForkFull.Integration.Tests`. Verify: `dotnet build backend/ForkFull.slnx` passes
+- [x] 1.2 Write the failing tests below in `AccountsModuleTests.cs`. Verify: the test project does not build, because `AddAccountsModule` does not exist
+- [x] 1.3 Implement the interfaces above, as described under the tests. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes
 
 `Identity(settings)` is a private helper that returns
 `AccountsServices.Build(settings).GetRequiredService<IOptions<IdentityOptions>>().Value`. `Start(settings)`
