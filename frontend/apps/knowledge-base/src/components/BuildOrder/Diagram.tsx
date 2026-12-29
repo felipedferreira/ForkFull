@@ -9,7 +9,7 @@ import '@xyflow/react/style.css';
 
 const ISSUES_URL = 'https://github.com/felipedferreira/ForkFull/issues';
 
-const TONE_TEXT = {done: 'Done', next: 'Start here', planned: undefined};
+const TONE_TEXT = {done: undefined, active: undefined, next: 'Start here', planned: undefined};
 
 function Issue({data}: NodeProps<IssueNode>): ReactNode {
   const note = TONE_TEXT[data.tone];
@@ -17,15 +17,19 @@ function Issue({data}: NodeProps<IssueNode>): ReactNode {
     // "nopan" lets the link be clicked instead of starting a drag.
     <div className={`${styles.issue} ${styles[data.tone]} nopan`}>
       <Handle type="target" id={Position.Left} position={Position.Left} />
-      <Handle type="target" id={Position.Bottom} position={Position.Bottom} />
       <span>
         <a href={`${ISSUES_URL}/${data.number}`}>#{data.number}</a>
         {note ? <b> · {note}</b> : null}
+        {data.tone === 'done' ? (
+          <b className={styles.badge}>
+            <span aria-hidden="true">✓ </span>Done
+          </b>
+        ) : null}
+        {data.tone === 'active' ? <b className={`${styles.badge} ${styles.activeBadge}`}>In progress</b> : null}
       </span>
       <strong>{data.title}</strong>
       <span>{data.summary}</span>
       <Handle type="source" id={Position.Right} position={Position.Right} />
-      <Handle type="source" id={Position.Top} position={Position.Top} />
     </div>
   );
 }

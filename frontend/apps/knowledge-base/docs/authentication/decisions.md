@@ -1,7 +1,7 @@
 ---
 title: Authentication decisions
 sidebar_label: Decisions
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 Add new decisions here as they are made. When one changes, mark the old one as replaced instead of
@@ -39,8 +39,11 @@ directly from the behavior.
 
 | Decision | Reason |
 |---|---|
-| One page: email, username and password. Decided December 26, 2026 | Fewer fields before a cook has an account |
-| Display name and cuisines come after the account exists, and can be skipped | Neither is needed to start |
+| One page: first name, last name, email, username and password | Few fields before a cook has an account. One page since December 26, 2026; names added December 27, 2026 |
+| First and last name are required, 1 to 50 characters, in any alphabet. Decided December 27, 2026 | ForkFull is a social network, so cooks are known by name. This shuts out people who use only one name; accepted for now |
+| The full name is shown on the cook's public page, and sign-up says so | The cook should know before typing it |
+| No separate display name | It would be a third name to store and explain |
+| Cuisines come after the account exists, and can be skipped | Not needed to start |
 | No confirm-password field; the password can be shown instead | One field less, and typos can still be caught |
 | The username is the cook's public address, `forkfull.com/<username>`, and also signs them in | |
 | App addresses and official-sounding names cannot be usernames | A public page must never clash with an app page |
@@ -93,6 +96,15 @@ which is private to its owner. The exact colors are in `src/index.css`.
 Replaced on December 27, 2026. The buttons, links, chips, toast and message icons were our own
 components. They are now Radix's.
 
+### Name after the account exists
+
+Replaced on December 27, 2026.
+
+| Earlier decision | Now |
+|---|---|
+| Sign-up asks for email, username and password only | It also asks for first and last name |
+| An optional display name is asked on the welcome page | The welcome page asks only for cuisines |
+
 ### Three-step sign-up
 
 Replaced on December 26, 2026.
@@ -100,7 +112,7 @@ Replaced on December 26, 2026.
 | Earlier decision | Now |
 |---|---|
 | Three steps: account, username, cuisines | One page, then an optional profile |
-| Sign-up asks for first name, last name and a password confirmation | Email, username and password only |
+| Sign-up asks for first name, last name and a password confirmation | The names were dropped, then added again on December 27, 2026 (see above). There is still no confirmation |
 | Cuisines are picked before the account is created | After it is created |
 
 ### First OpenSpec plan
@@ -130,6 +142,6 @@ prototype. These are the plans it held that no longer apply.
   lasts is not decided.
 - **Public page addresses:** `/<username>` or `/@<username>`. With `@`, a username could never match an
   app address, and the reserved list would only need the official-sounding names.
-- **Data ownership:** the optional profile step collects a display name and cuisines. Decide
-  whether `Accounts` or `Profiles` stores them.
+- **Data ownership:** sign-up collects first and last name, and the optional profile step
+  collects cuisines. Decide whether `Accounts` or `Profiles` stores them.
 - **Unverified accounts:** what a cook can do before confirming their email.

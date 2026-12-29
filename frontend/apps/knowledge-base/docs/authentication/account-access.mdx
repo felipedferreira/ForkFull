@@ -1,6 +1,6 @@
 ---
 title: Account access build order
-sidebar_label: Account access
+sidebar_label: Planning
 sidebar_position: 1
 hide_table_of_contents: true
 ---
@@ -8,20 +8,59 @@ hide_table_of_contents: true
 import BuildOrder from '@site/src/components/BuildOrder';
 
 The order for the [Authentication milestone](https://github.com/felipedferreira/ForkFull/milestone/1),
-as of December 27, 2026. The issues call these slices 1 to 5. The phases and waves are a grouping of
+as of December 28, 2026. The issues call these slices 1 to 5. The phases and waves are a grouping of
 their "Build order" notes, not labels on GitHub. See the
-[authentication overview](../authentication/overview.md) for what exists today.
+[authentication overview](overview.md) for what exists today.
+
+**In progress:** slice 1, Identity in the `Accounts` module
+([#12](https://github.com/felipedferreira/ForkFull/issues/12)).
 
 An arrow points from work to what comes after it. Drag to pan; zoom with the buttons.
 
 <BuildOrder />
+
+## The waves
+
+A wave is work that can start once the waves before it are finished.
+
+### Done: the screens
+
+The sign-up, welcome, log-in and recovery screens exist, with validation in the browser. Nothing is
+connected to a backend, so account actions report "not connected".
+
+### Wave 1: identity
+
+In progress. The base everything else stands on. The `Accounts` module gets ASP.NET Core Identity: the user
+store and its migrations, password rules and lockout settings. There are no endpoints yet. This
+wave also settles how passwords are stored and whether `Accounts` or `Profiles` keeps names and
+cuisines.
+
+### Wave 2: registration
+
+A cook can create an account with a first name, last name, email, username and password. This adds the
+register endpoint with server-side validation, the username availability check with suggestions, and
+saving the optional cuisines.
+
+### Wave 3: sessions and email
+
+Two slices that can be built at the same time.
+
+- **Sign in and out:** cookie sessions, "Keep me logged in", one generic error for wrong
+  credentials, lockout and rate limiting.
+- **Email:** email sending, address verification, and recovery of a forgotten username or password.
+  The screen for setting a new password is not part of this slice.
+
+### Wave 4: connect the screens
+
+The screens call the real API in place of "not connected", and server errors appear as field and
+form messages. Each screen can be connected as soon as its endpoint exists.
 
 ## The order
 
 | Wave | Issue | What it is | Waits for |
 |---|---|---|---|
 | Done | [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Sign-in screens, built in pull requests #10 and #13 | |
-| 1 | [#12](https://github.com/felipedferreira/ForkFull/issues/12) | Slice 1: Identity in the `Accounts` module | Nothing |
+| 1, in progress | [#12](https://github.com/felipedferreira/ForkFull/issues/12) | Slice 1: Identity in the `Accounts` module | Nothing |
 | 2 | [#2](https://github.com/felipedferreira/ForkFull/issues/2) | Slice 2: register, username check and the optional profile | #12 |
 | 3 | [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Slice 3: sign-in and sign-out | #12, #2 |
 | 3 | [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Slice 4: email verification and password recovery | #12, #2 |
@@ -29,11 +68,10 @@ An arrow points from work to what comes after it. Drag to pan; zoom with the but
 
 Slices 3 and 4 do not block each other. Each screen in slice 5 can land as its endpoint does.
 
-## Outside the waves
+## Later
 
 | Issue | What it is | When |
 |---|---|---|
-| [#11](https://github.com/felipedferreira/ForkFull/issues/11) | Check the screens and build "Set a new password", which the reset link in slice 4 opens | Can start now |
 | [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server | Parked until a mobile app or third-party client needs tokens |
 | [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA | Later |
 
@@ -43,7 +81,7 @@ Slices 3 and 4 do not block each other. Each screen in slice 5 can land as its e
   cookie sign-in is slice 3, one slice later.
 - **Order lives in issue text:** GitHub has no "blocked by" links between these issues, and #7 is
   recorded as a sub-issue of #2.
-- **Milestone:** #11 and #12 are not in it.
+- **Milestone:** #12 is not in it.
 
 ## Keeping this page current
 

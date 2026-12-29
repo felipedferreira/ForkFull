@@ -45,8 +45,32 @@
 }
 
 
+/* Finished work: tinted green, with a check mark so color is not the only signal. */
 .done {
-  border-style: dashed;
+  background: var(--ifm-color-success-contrast-background);
+  border: 2px solid var(--ifm-color-success-dark);
+  color: var(--ifm-color-success-contrast-foreground);
+}
+
+.badge {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+}
+
+/* Work under way: the only card with a filled badge, so it stands out from done and planned work. */
+.active {
+  background: color-mix(in srgb, var(--ifm-color-primary) 10%, var(--ifm-background-surface-color));
+  border: 3px solid var(--ifm-color-primary);
+}
+
+.activeBadge {
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-background-surface-color);
 }
 
 .next {
