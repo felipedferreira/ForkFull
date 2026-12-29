@@ -228,16 +228,16 @@ Suggested commit: `feat(ui): ask for a number and a symbol in passwords`
 **Files:** `AGENTS.md` and, in `frontend/apps/knowledge-base/docs/`: `authentication/decisions.md`,
 `authentication/overview.md`, `architecture.md`
 
-- [ ] 5.1 Update `decisions.md`. Under Decided, add password storage (Identity, PostgreSQL), lockout (3 failed attempts, 5 minutes, both configurable) and `Profiles` as the owner of names and cuisines, dated December 27, 2026, and change the password row to the new rules, dated December 28, 2026. Move "no character-type rules" to Replaced. Under Open, remove "Password storage" and "Data ownership", and leave only rate limits in "Abuse protection". Verify: a search for "character-type" finds only the Replaced entry
-- [ ] 5.2 Update the status table and the password rule in `overview.md`, along with its line saying the `Accounts` module has no code, and rewrite "Current state" in `architecture.md`. Verify: neither page says there is no database, no tests or no required character types
-- [ ] 5.3 In `AGENTS.md`, add `docker compose up -d` (PostgreSQL, port 4640), that integration tests need Docker, and the migration command. Verify: each command runs as written
-- [ ] 5.4 Build the docs. Verify: `bun run lint`, `bun run typecheck` and `bun run build` pass in `frontend/apps/knowledge-base/`
+- [x] 5.1 Update `decisions.md`. Under Decided, add password storage (Identity, PostgreSQL), lockout (3 failed attempts, 5 minutes, both configurable) and `Profiles` as the owner of names and cuisines, dated December 27, 2026, and change the password row to the new rules, dated December 28, 2026. Move "no character-type rules" to Replaced. Under Open, remove "Password storage" and "Data ownership", and leave only rate limits in "Abuse protection". Verify: a search for "character-type" finds only the Replaced entry
+- [x] 5.2 Update the status table and the password rule in `overview.md`, along with its line saying the `Accounts` module has no code, and rewrite "Current state" in `architecture.md`. Verify: neither page says there is no database, no tests or no required character types
+- [x] 5.3 In `AGENTS.md`, add `docker compose up -d` (PostgreSQL, port 4640), that integration tests need Docker, and the migration command. Verify: each command runs as written
+- [x] 5.4 Build the docs. Verify: `bun run lint`, `bun run typecheck` and `bun run build` pass in `frontend/apps/knowledge-base/`
 
 Suggested commit: `docs: record the Accounts identity decisions`
 
 ## 6. Final check
 
-- [ ] 6.1 Run everything together. Verify: `dotnet build backend/ForkFull.slnx`, `dotnet test backend/ForkFull.slnx` and, from `frontend/`, `bun run check` all pass
+- [x] 6.1 Run everything together. Verify: `dotnet build backend/ForkFull.slnx`, `dotnet test backend/ForkFull.slnx` and, from `frontend/`, `bun run check` all pass
 
 ## Workflow follow-up
 

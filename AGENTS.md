@@ -19,7 +19,12 @@ Backend, from the repo root:
 - Run: `dotnet run --project backend/src/ForkFull.Web` (http://localhost:4610;
   add `--launch-profile https` for https://localhost:4611 as well)
 - Test one category: `dotnet test backend/tests/ForkFull.Unit.Tests`
-  (also `Integration`, `Architecture`, `End2End`)
+  (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
+- Start the local database: `docker compose up -d` (PostgreSQL on port 4640). The app needs it to start,
+  and applies pending migrations itself in Development.
+- Add a migration to `Accounts` (once per clone, run `dotnet tool restore` first), then make the
+  generated migration class `internal`:
+  `dotnet ef migrations add <Name> --project backend/src/Modules/Accounts/ForkFull.Accounts --startup-project backend/src/ForkFull.Web --context AccountsDbContext --output-dir Persistence/Migrations`
 
 The frontend apps are a Bun workspace. Run `bun install` once, from `frontend/`;
 there is one lock file, `frontend/bun.lock`.
