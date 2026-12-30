@@ -28,6 +28,6 @@ builder.AddDotnetProject("forkfull-web", "../ForkFull.Web/ForkFull.Web.csproj")
     .WithReference(forkfullDatabase)
     .WaitFor(forkfullDatabase)
     .WaitForCompletion(migrateAccounts)
-    .WithHttpEndpoint(port: 4610);
+    .WithHttpsEndpoint(port: 4611);
 
 await builder.Build().RunAsync();

@@ -16,8 +16,8 @@ Read [the architecture doc](frontend/apps/knowledge-base/docs/architecture.md) b
 Backend, from the repo root:
 
 - Build: `dotnet build backend/ForkFull.slnx`
-- Run: `dotnet run --project backend/src/ForkFull.Web --launch-profile https` (https://localhost:4611 and
-  http://localhost:4610)
+- Run: `dotnet run --project backend/src/ForkFull.Web --launch-profile https` (https://localhost:4611,
+  HTTPS only)
 - Test one category: `dotnet test backend/tests/ForkFull.Unit.Tests`
   (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
 - Start the local database and the API: `dotnet run --project backend/src/ForkFull.AppHost` (Docker must be

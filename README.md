@@ -34,7 +34,9 @@ The AppHost starts PostgreSQL on port 4640 in Docker, then the API. Keep it runn
 app does not apply migrations at startup, so apply them with the steps in
 [Database migrations](frontend/apps/knowledge-base/docs/migrations.md).
 
-The API runs at http://localhost:4610 and https://localhost:4611, and has no endpoints yet.
+The API runs at https://localhost:4611 (HTTPS only) and has no endpoints yet. The Aspire dashboard runs at
+https://localhost:4601. Both use the .NET development certificate; trust it once with
+`dotnet dev-certs https --trust`.
 
 ### Frontend
 
