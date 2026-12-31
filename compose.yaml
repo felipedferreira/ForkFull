@@ -1,0 +1,71 @@
+# Local development only. `docker compose up -d --build` starts the database, applies migrations and runs the API
+# at https://localhost:4611. `docker compose up -d postgres` starts only the database.
+# It shares ports, image, login and data volume with ForkFull.AppHost, so run one or the other, not both.
+#
+# The API needs the development certificate as a file. Export it once (PowerShell):
+#   dotnet dev-certs https -ep "$env:USERPROFILE\.aspnet\https\forkfull.pfx" -p forkfull_local
+name: forkfull
+
+# A local-only value, the same as in appsettings.Development.json. Never use it anywhere else.
+x-connection-string: &connection-string Host=postgres;Port=5432;Database=forkfull;Username=forkfull;Password=forkfull_local
+
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_DB: forkfull
+      POSTGRES_USER: forkfull
+      # A local-only value, the same as in appsettings.Development.json. Never use it anywhere else.
+      POSTGRES_PASSWORD: forkfull_local
+    ports:
+      # This computer only, not the local network.
+      - "127.0.0.1:4640:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 --username forkfull --dbname forkfull"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: migrations
+    # Rebuild on every start, so the containers never run old code.
+    pull_policy: build
+    environment:
+      ConnectionStrings__ForkFull: *connection-string
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    pull_policy: build
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # HTTPS only. The base image listens on HTTP 8080 unless this is emptied.
+      ASPNETCORE_HTTP_PORTS: ""
+      ASPNETCORE_HTTPS_PORTS: "4611"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/forkfull.pfx
+      # Protects only the exported local development certificate.
+      ASPNETCORE_Kestrel__Certificates__Default__Password: forkfull_local
+      ConnectionStrings__ForkFull: *connection-string
+    ports:
+      - "127.0.0.1:4611:4611"
+    volumes:
+      # The folder, not the file: Docker Desktop creates a folder for a missing file, which would block the export.
+      - ${FORKFULL_HTTPS_DIR:-${USERPROFILE:-${HOME}}/.aspnet/https}:/https:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres:
+    # The AppHost names the same volume in Program.cs. Change both together.
+    name: forkfull-postgres-data

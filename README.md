@@ -26,17 +26,32 @@ Clone the repository, then run these from its root.
 ### Backend
 
 ```bash
+dotnet tool restore
 dotnet build backend/ForkFull.slnx
 dotnet run --project backend/src/ForkFull.AppHost
 ```
 
-The AppHost starts PostgreSQL on port 4640 in Docker, then the API. Keep it running while you work. The
-app does not apply migrations at startup, so apply them with the steps in
+The AppHost starts PostgreSQL on port 4640 in Docker, applies pending migrations, then starts the API. Keep
+it running while you work. The API itself never applies migrations; to change or apply them by hand, see
 [Database migrations](frontend/apps/knowledge-base/docs/migrations.md).
+
+To run only the database, use `docker compose up -d postgres` instead. It shares the AppHost's port and data, so
+run one or the other, not both.
 
 The API runs at https://localhost:4611 (HTTPS only) and has no endpoints yet. The Aspire dashboard runs at
 https://localhost:4601. Both use the .NET development certificate; trust it once with
 `dotnet dev-certs https --trust`.
+
+### Backend in Docker
+
+To run the database, migrations and API in containers, export the development certificate once (PowerShell):
+
+```powershell
+dotnet dev-certs https -ep "$env:USERPROFILE\.aspnet\https\forkfull.pfx" -p forkfull_local
+```
+
+Then choose **Docker Compose** in Rider's run list, or run `docker compose up -d --build` from the repository
+root. The API runs at https://localhost:4611. Stop the AppHost first: they use the same ports and data.
 
 ### Frontend
 

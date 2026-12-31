@@ -22,6 +22,10 @@ Backend, from the repo root:
   (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
 - Start the local database and the API: `dotnet run --project backend/src/ForkFull.AppHost` (Docker must be
   running; the AppHost starts PostgreSQL on port 4640, applies pending Accounts migrations, then starts the API).
+- Run the database, migrations and API in containers: `docker compose up -d --build` (https://localhost:4611), or
+  the `Docker Compose` run configuration in Rider. Export the certificate first; see the README.
+- Start only the database: `docker compose up -d postgres`. Compose and the AppHost share port 4640 and the
+  `forkfull-postgres-data` volume, so run one or the other, not both. Stop it with `docker compose down`.
 - Apply pending migrations to the local database (run `dotnet tool restore` first). The app does not apply
   them at startup:
   `dotnet ef database update --project backend/src/Modules/Accounts/ForkFull.Accounts --startup-project backend/src/ForkFull.Web --context AccountsDbContext`

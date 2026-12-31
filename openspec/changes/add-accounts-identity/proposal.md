@@ -10,7 +10,8 @@ slices only add endpoints on top of it.
 ## What Changes
 
 - The `Accounts` module gets ASP.NET Core Identity with a PostgreSQL store and its first migration.
-- A local PostgreSQL 18 runs from Docker Compose on port 4640. Migrations are applied with
+- A local PostgreSQL 18 runs from Docker Compose, or from the Aspire AppHost, on port 4640 with one shared
+  data volume. Migrations are applied with
   `dotnet ef database update`, not at startup.
 - **BREAKING** Passwords need at least 8 characters, a digit and a symbol. This
   replaces the earlier decision of "no character-type rules".

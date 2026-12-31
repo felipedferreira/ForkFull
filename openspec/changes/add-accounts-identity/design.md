@@ -46,7 +46,9 @@ sign-up copy, which the owner can still change.
   own check alone allows two registrations at the same moment.
 - **Username characters:** `a-z`, `0-9`, `.`, `_`, `-`. Length, first and last character and reserved
   names are request validation and belong to issue 2.
-- **Local database:** a Docker Compose file. Its password is a local-only development value.
+- **Local database:** `compose.yaml` runs the database alone, and `ForkFull.AppHost` runs it with the API.
+  Both use `postgres:18.6`, port 4640 and the `forkfull-postgres-data` volume, so only one runs at a time.
+  The password is a local-only development value.
 - **Migrations** are not applied at startup. Apply them with `dotnet ef database update` (see AGENTS.md).
   How production applies them is not decided.
 
@@ -101,6 +103,8 @@ numbers are configuration:
   stops the app with an error that names the setting.
 - Nothing counts failures yet, because there is no sign-in. Issue 3 must turn that on, and adds rate
   limiting.
+- Usernames are public, so 3 tries would let a stranger keep a cook locked out. Issue 3 limits attempts
+  per IP address, reconsiders the threshold, and answers a locked account like a wrong password.
 
 ### Tests
 

@@ -21,8 +21,9 @@ dotnet build backend/ForkFull.slnx
 ```
 
 This installs the `dotnet ef` version the project uses, and builds the solution. The `dotnet ef` commands
-below need PostgreSQL running on port 4640, so start the AppHost first and leave it running:
-`dotnet run --project backend/src/ForkFull.AppHost`. Docker must be running. Without a first build, `dotnet ef` fails with "Unable to retrieve project metadata".
+below need PostgreSQL running on port 4640. With Docker running, either start only the database with
+`docker compose up -d postgres`, or start the AppHost and leave it running:
+`dotnet run --project backend/src/ForkFull.AppHost`. Both use the same data, so run one or the other. Without a first build, `dotnet ef` fails with "Unable to retrieve project metadata".
 
 ## Add a migration
 
