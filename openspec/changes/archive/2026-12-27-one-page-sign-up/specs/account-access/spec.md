@@ -58,7 +58,7 @@ keyboard and screen reader users know where they are.
 - **WHEN** a submit finds invalid fields
 - **THEN** focus moves to the first invalid field
 
-#### Scenario: Title focus
+#### Scenario: Step title focus
 - **WHEN** the welcome page opens, or a page opens without a text field
 - **THEN** its title takes focus
 

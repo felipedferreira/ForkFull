@@ -7,24 +7,41 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export const EMAIL_PROBLEM = 'Enter an email like name@example.com.'
 
-const COMMON_PASSWORDS = new Set([
-  'password',
-  '12345678',
-  '123456789',
-  'qwertyui',
-  'iloveyou',
-  'password1',
-  '11111111',
-])
+export const MAX_NAME_LENGTH = 50
+
+// Control and format characters, such as zero-width spaces and direction overrides. The tab and the
+// two joiners (U+200C, U+200D) stay: some scripts need the joiners.
+const HIDDEN_IN_NAMES = /(?![\t\u200C\u200D])[\p{Cc}\p{Cf}]/gu
+const BLANK_NAME = /^[\s\u200C\u200D]*$/
+
+// The form of a name that is checked and sent: no hidden characters or surrounding spaces, accents composed.
+export function normalizeName(value: string): string {
+  const name = value.replace(HIDDEN_IN_NAMES, '').trim().normalize('NFC')
+  return BLANK_NAME.test(name) ? '' : name
+}
+
+// Any alphabet and punctuation is fine. Length is counted in code points, not UTF-16 units.
+// `bad` is false while the name is only missing, so typing shows no error.
+export function nameProblem(value: string, label: 'first name' | 'last name'): { message: string; bad: boolean } | null {
+  const name = normalizeName(value)
+  if (!name) return { message: `Enter your ${label}.`, bad: false }
+  if ([...name].length > MAX_NAME_LENGTH) return { message: `Use ${MAX_NAME_LENGTH} characters or fewer.`, bad: true }
+  return null
+}
 
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim())
 }
 
-// Returns a fix-it message, or null when the password is acceptable.
+// Returns a fix-it message, or null when the password is acceptable. The backend has the same rules,
+// in AccountsModule.cs.
 export function passwordProblem(password: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters.`
-  if (COMMON_PASSWORDS.has(password.toLowerCase())) return 'That password is easy to guess. Try a few words together.'
+  const hasNumber = /[0-9]/.test(password)
+  const hasSymbol = /[^A-Za-z0-9]/.test(password)
+  if (!hasNumber && !hasSymbol) return 'Add a number and a symbol, like ! or ?.'
+  if (!hasNumber) return 'Add a number.'
+  if (!hasSymbol) return 'Add a symbol, like ! or ?.'
   return null
 }
 

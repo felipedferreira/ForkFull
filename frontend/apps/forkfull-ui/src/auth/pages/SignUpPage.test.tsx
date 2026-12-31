@@ -19,22 +19,37 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const firstName = () => screen.getByLabelText('First name')
+const lastName = () => screen.getByLabelText('Last name')
 const email = () => screen.getByLabelText('Email')
 const username = () => screen.getByLabelText('Username')
 const password = () => screen.getByLabelText('Password')
 const createAccount = () => screen.getByRole('button', { name: 'Create account' })
 
+// Whether the message shown under the field, not only its announcement, says this.
+function isDescribedBy(input: HTMLElement, text: string): boolean {
+  const ids = input.getAttribute('aria-describedby')?.split(' ') ?? []
+  return screen.queryAllByText(text).some((node) => ids.includes(node.closest('p')?.id ?? ''))
+}
+
+async function typeName(typist: ReturnType<typeof userEvent.setup>) {
+  await typist.type(firstName(), 'Ana')
+  await typist.type(lastName(), 'Ribeiro')
+}
+
 describe('SignUpPage', () => {
-  it('asks for all three fields when submitted empty, and focuses the email first', async () => {
+  it('asks for all five fields when submitted empty, and focuses the first name', async () => {
     const typist = userEvent.setup()
     await renderAccountPage('/sign-up', SignUpPage)
 
     await typist.click(createAccount())
 
     expect(await screen.findByText('Enter an email like name@example.com.')).toBeTruthy()
+    expect(screen.getByText('Enter your first name.')).toBeTruthy()
+    expect(screen.getByText('Enter your last name.')).toBeTruthy()
     expect(screen.getByText('Choose a username.')).toBeTruthy()
-    expect(screen.getByText('Use at least 8 characters.')).toBeTruthy()
-    expect(document.activeElement).toBe(email())
+    expect(isDescribedBy(password(), 'Use at least 8 characters.')).toBe(true)
+    expect(document.activeElement).toBe(firstName())
   })
 
   it('creates the account with the email in lower case and the username without spaces', async () => {
@@ -42,13 +57,95 @@ describe('SignUpPage', () => {
     const createSpy = vi.spyOn(accountService, 'createAccount').mockResolvedValue({ ok: true })
     const session = await renderAccountPage('/sign-up', SignUpPage)
 
+    await typeName(typist)
     await typist.type(email(), 'ana@example.com')
     await typist.type(username(), 'Ana Ribeiro')
-    await typist.type(password(), 'kx7mq2vz')
+    await typist.type(password(), 'zqkvmw7!')
     await typist.click(createAccount())
 
-    await vi.waitFor(() => expect(session.startWelcome).toHaveBeenCalledWith({ handle: 'anaribeiro', name: 'anaribeiro' }))
-    expect(createSpy).toHaveBeenCalledWith({ email: 'ana@example.com', handle: 'anaribeiro', password: 'kx7mq2vz' })
+    await vi.waitFor(() => expect(session.startWelcome).toHaveBeenCalledWith({ handle: 'anaribeiro', firstName: 'Ana', lastName: 'Ribeiro' }))
+    expect(createSpy).toHaveBeenCalledWith({ firstName: 'Ana', lastName: 'Ribeiro', email: 'ana@example.com', handle: 'anaribeiro', password: 'zqkvmw7!' })
+  })
+
+  it('trims the names and keeps them as typed otherwise', async () => {
+    const typist = userEvent.setup()
+    const createSpy = vi.spyOn(accountService, 'createAccount').mockResolvedValue({ ok: true })
+    await renderAccountPage('/sign-up', SignUpPage)
+
+    await typist.type(firstName(), '  María José ')
+    await typist.type(lastName(), " d'Ávila-李 ")
+    await typist.type(email(), 'ana@example.com')
+    await typist.type(username(), 'anaribeiro')
+    await typist.type(password(), 'zqkvmw7!')
+    await typist.click(createAccount())
+
+    await vi.waitFor(() => expect(createSpy).toHaveBeenCalled())
+    expect(createSpy.mock.calls[0]?.[0]).toMatchObject({ firstName: 'María José', lastName: "d'Ávila-李" })
+  })
+
+  it('refuses a blank first name and a last name over 50 characters', async () => {
+    const typist = userEvent.setup()
+    const createSpy = vi.spyOn(accountService, 'createAccount')
+    await renderAccountPage('/sign-up', SignUpPage)
+
+    await typist.type(firstName(), '   ')
+    await typist.type(lastName(), 'a'.repeat(51))
+    // Said while typing, before any attempt to continue.
+    expect(screen.getAllByText('Use 50 characters or fewer.').length).toBeGreaterThan(0)
+    await typist.click(createAccount())
+
+    expect(await screen.findByText('Enter your first name.')).toBeTruthy()
+    expect(createSpy).not.toHaveBeenCalled()
+  })
+
+  it('says what a password needs before anything is typed', async () => {
+    await renderAccountPage('/sign-up', SignUpPage)
+
+    expect(isDescribedBy(password(), 'At least 8 characters, a number and a symbol.')).toBe(true)
+  })
+
+  it('refuses a password with no symbol, and requests no account', async () => {
+    const typist = userEvent.setup()
+    const createSpy = vi.spyOn(accountService, 'createAccount')
+    await renderAccountPage('/sign-up', SignUpPage)
+
+    await typeName(typist)
+    await typist.type(email(), 'ana@example.com')
+    await typist.type(username(), 'anaribeiro')
+    await typist.type(password(), 'zqkvmwp7')
+    await typist.click(createAccount())
+
+    await vi.waitFor(() => expect(isDescribedBy(password(), 'Add a symbol, like ! or ?.')).toBe(true))
+    expect(document.activeElement).toBe(password())
+    expect(createSpy).not.toHaveBeenCalled()
+  })
+
+  it('announces each new password problem after the first attempt, then the success', async () => {
+    const typist = userEvent.setup()
+    await renderAccountPage('/sign-up', SignUpPage)
+    const announced = () => screen.getAllByRole('status').map((status) => status.textContent)
+
+    await typist.type(password(), 'password')
+    expect(announced().join('')).not.toMatch(/Add a number/)
+    await typist.click(createAccount())
+    await vi.waitFor(() => expect(announced()).toContain('Add a number and a symbol, like ! or ?.'))
+
+    await typist.type(password(), 'x')
+    await vi.waitFor(() => expect(announced()).toContain('Add a number and a symbol, like ! or ?.'))
+    await typist.type(password(), '7')
+    await vi.waitFor(() => expect(announced()).toContain('Add a symbol, like ! or ?.'))
+    await typist.type(password(), '!')
+    await vi.waitFor(() => expect(announced()).toContain('At least 8 characters, a number and a symbol'))
+  })
+
+  it('says the name is public, on both name fields', async () => {
+    await renderAccountPage('/sign-up', SignUpPage)
+
+    const hint = screen.getByText('Your full name is shown on your public page.')
+    expect(firstName().getAttribute('aria-describedby')).toContain(hint.id)
+    expect(lastName().getAttribute('aria-describedby')).toContain(hint.id)
+    expect(firstName().getAttribute('autocomplete')).toBe('given-name')
+    expect(lastName().getAttribute('autocomplete')).toBe('family-name')
   })
 
   it('says the email already has an account, with a link to log in, and focuses the email', async () => {
@@ -56,9 +153,10 @@ describe('SignUpPage', () => {
     vi.spyOn(accountService, 'createAccount').mockResolvedValue({ ok: false, reason: 'email-taken' })
     const session = await renderAccountPage('/sign-up', SignUpPage)
 
+    await typeName(typist)
     await typist.type(email(), 'ana@example.com')
     await typist.type(username(), 'anaribeiro')
-    await typist.type(password(), 'kx7mq2vz')
+    await typist.type(password(), 'zqkvmw7!')
     await typist.click(createAccount())
 
     expect(await screen.findByText(/This email already has an account/)).toBeTruthy()
@@ -76,9 +174,10 @@ describe('SignUpPage', () => {
     })
     await renderAccountPage('/sign-up', SignUpPage)
 
+    await typeName(typist)
     await typist.type(email(), 'ana@example.com')
     await typist.type(username(), 'anaribeiro')
-    await typist.type(password(), 'kx7mq2vz')
+    await typist.type(password(), 'zqkvmw7!')
     await typist.click(createAccount())
 
     // Shown under the field and, for screen readers, in a status line: both say the same.
@@ -96,9 +195,10 @@ describe('SignUpPage', () => {
     vi.spyOn(accountService, 'createAccount').mockResolvedValue({ ok: false, reason: 'not-connected' })
     await renderAccountPage('/sign-up', SignUpPage)
 
+    await typeName(typist)
     await typist.type(email(), 'ana@example.com')
     await typist.type(username(), 'anaribeiro')
-    await typist.type(password(), 'kx7mq2vz')
+    await typist.type(password(), 'zqkvmw7!')
     await typist.click(createAccount())
 
     expect(
@@ -113,9 +213,10 @@ describe('SignUpPage', () => {
     vi.spyOn(accountService, 'createAccount').mockResolvedValue({ ok: false, reason: 'unavailable' })
     await renderAccountPage('/sign-up', SignUpPage)
 
+    await typeName(typist)
     await typist.type(email(), 'ana@example.com')
     await typist.type(username(), 'anaribeiro')
-    await typist.type(password(), 'kx7mq2vz')
+    await typist.type(password(), 'zqkvmw7!')
     await typist.click(createAccount())
 
     expect(await screen.findByText(UNAVAILABLE_TEXT)).toBeTruthy()
@@ -145,9 +246,10 @@ describe('SignUpPage', () => {
       const typist = userEvent.setup()
       await renderAccountPage('/sign-up', SignUpPage)
 
-      await typist.type(email(), 'test@example.com')
+      await typeName(typist)
+    await typist.type(email(), 'test@example.com')
       await typist.type(username(), 'testuser')
-      await typist.type(password(), 'testpass123')
+      await typist.type(password(), 'zqkvmw7!')
 
       const results = await axe(document.body)
       expect(results).toHaveNoViolations()
@@ -157,10 +259,9 @@ describe('SignUpPage', () => {
       const typist = userEvent.setup()
       await renderAccountPage('/sign-up', SignUpPage)
 
-      // Form should be keyboard navigable
+      // The page opens on the first name, and Tab reaches the last name.
       await typist.tab()
-      expect(document.activeElement).toBeTruthy()
-      expect(['email', 'username', 'password'].some(id => document.activeElement?.id.includes(id))).toBeTruthy()
+      expect(document.activeElement).toBe(lastName())
     })
   })
 })

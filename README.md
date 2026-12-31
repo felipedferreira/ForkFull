@@ -3,12 +3,13 @@
 A social network for cooks. Create your page, organize recipes into your own categories,
 follow other cooks, and see their new recipes in your feed.
 
-> **Status:** early setup. The backend is an empty modular-monolith shell and the frontend
-> is a "Coming soon" page. None of the features above work yet.
+> **Status:** early setup. The backend can store accounts but has no endpoints, and the sign-up and
+> log-in screens are not connected to it. None of the features above work yet.
 
 ## Tech stack
 
 - **Backend:** ASP.NET Core on .NET 10, organized as a modular monolith with ports and adapters
+- **Database:** PostgreSQL 18, with Entity Framework Core
 - **Frontend:** React, TypeScript and Vite, with TanStack Router and TanStack Form
 - **Knowledge base:** Docusaurus
 
@@ -16,6 +17,7 @@ follow other cooks, and see their new recipes in your feed.
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Bun](https://bun.sh)
+- [Docker](https://www.docker.com/products/docker-desktop/), for the local database and the integration tests
 
 ## Getting started
 
@@ -24,12 +26,32 @@ Clone the repository, then run these from its root.
 ### Backend
 
 ```bash
+dotnet tool restore
 dotnet build backend/ForkFull.slnx
-dotnet run --project backend/src/ForkFull.Web
+dotnet run --project backend/src/ForkFull.AppHost
 ```
 
-The API runs at http://localhost:4610 and has no endpoints yet. Add `--launch-profile https`
-to also serve https://localhost:4611.
+The AppHost starts PostgreSQL on port 4640 in Docker, applies pending migrations, then starts the API. Keep
+it running while you work. The API itself never applies migrations; to change or apply them by hand, see
+[Database migrations](frontend/apps/knowledge-base/docs/migrations.md).
+
+To run only the database, use `docker compose up -d postgres` instead. It shares the AppHost's port and data, so
+run one or the other, not both.
+
+The API runs at https://localhost:4611 (HTTPS only) and has no endpoints yet. The Aspire dashboard runs at
+https://localhost:4601. Both use the .NET development certificate; trust it once with
+`dotnet dev-certs https --trust`.
+
+### Backend in Docker
+
+To run the database, migrations and API in containers, export the development certificate once (PowerShell):
+
+```powershell
+dotnet dev-certs https -ep "$env:USERPROFILE\.aspnet\https\forkfull.pfx" -p forkfull_local
+```
+
+Then choose **Docker Compose** in Rider's run list, or run `docker compose up -d --build` from the repository
+root. The API runs at https://localhost:4611. Stop the AppHost first: they use the same ports and data.
 
 ### Frontend
 
@@ -77,6 +99,7 @@ frontend/
 ## Documentation
 
 - [Architecture](frontend/apps/knowledge-base/docs/architecture.md)
+- [Database migrations](frontend/apps/knowledge-base/docs/migrations.md)
 - [AGENTS.md](AGENTS.md): instructions for AI coding agents
 - [UI/UX design lead](.agents/agents/ui-ux-designer.md): the design role agents use for UI work
 

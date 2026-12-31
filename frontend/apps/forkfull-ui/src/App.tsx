@@ -26,7 +26,7 @@ function App() {
   const completeSignIn = useCallback(
     (nextUser: SignedInUser) => {
       setUser(nextUser)
-      showToast(`Logged in as @${nextUser.handle}.`)
+      showToast(`Welcome back, ${nextUser.firstName}.`)
       void router.navigate({ to: '/' })
     },
     [showToast],
@@ -37,15 +37,11 @@ function App() {
     void router.navigate({ to: '/welcome', replace: true })
   }, [])
 
-  const finishWelcome = useCallback(
-    (name?: string) => {
-      if (!user) return
-      if (name) setUser({ ...user, name })
-      showToast(`Welcome to ForkFull, ${name || `@${user.handle}`}.`)
-      void router.navigate({ to: '/', replace: true })
-    },
-    [showToast, user],
-  )
+  const finishWelcome = useCallback(() => {
+    if (!user) return
+    showToast(`Welcome to ForkFull, ${user.firstName}.`)
+    void router.navigate({ to: '/', replace: true })
+  }, [showToast, user])
 
   const signOut = useCallback(() => {
     setUser(null)

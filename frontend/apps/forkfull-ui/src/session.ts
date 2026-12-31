@@ -10,8 +10,8 @@ export interface SessionValue {
   completeSignIn: (user: SignedInUser) => void
   // A new account exists: goes to the welcome page.
   startWelcome: (user: SignedInUser) => void
-  // Leaves the welcome page for home, with the name if one was saved.
-  finishWelcome: (name?: string) => void
+  // Leaves the welcome page for home.
+  finishWelcome: () => void
   signOut: () => void
 }
 

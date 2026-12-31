@@ -6,8 +6,9 @@ sidebar_position: 3
 
 ## Current state
 
-The backend is a shell: projects and references exist, but there are no features,
-database, port interfaces, adapter implementations or tests yet. The frontend has a landing page and
+The `Accounts` module is the only one with code: it stores accounts in PostgreSQL with ASP.NET Core
+Identity, and has unit and integration tests. It has no endpoints yet. The other modules, the ports
+and the adapters are still empty projects. The frontend has a landing page and
 [authentication screens](authentication/overview.md) that are not connected to the backend, alongside this knowledge base.
 The rest of this document describes how the code is meant to be built.
 
@@ -33,7 +34,7 @@ An arrow from A to B means A has a project reference to B. To keep it readable, 
 
 ```mermaid
 flowchart TB
-    Web[ForkFull.Web]
+    AppHost[ForkFull.AppHost] -. launches by path .-> Web[ForkFull.Web]
 
     subgraph Modules
         Accounts
@@ -79,6 +80,8 @@ Update this diagram when you add a project or change a reference.
 
 ## Project references
 
+- `AppHost` (the local Aspire orchestrator, run from Rider or `dotnet run`) has no project reference to
+  `Web`: it launches it by file path.
 - `Web` references the five modules and both adapters.
 - Every module references `SharedKernel`.
 - Each adapter references `ForkFull.Ports`.
@@ -96,7 +99,8 @@ with a specific technology, and `Web` registers which adapter to use.
   `ForkFull.Ports`.
 - `SharedKernel` holds domain building blocks only, not ports.
 - Email and file storage adapters are separate projects under `src/Adapters/`.
-- Database adapters and migrations live inside the owning module, so its entities stay private.
+- Database adapters and migrations live inside the owning module, so its entities stay private. See
+  [Database migrations](migrations.md).
 
 Add ports for things outside the application, not for every class.
 

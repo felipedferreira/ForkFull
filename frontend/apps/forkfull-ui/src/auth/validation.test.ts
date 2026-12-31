@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { RESERVED_HANDLES } from './reservedHandles'
-import { handleProblem, isValidEmail, normalizeHandle, passwordProblem } from './validation'
+import { handleProblem, isValidEmail, nameProblem, normalizeHandle, normalizeName, passwordProblem } from './validation'
 
 describe('isValidEmail', () => {
   it.each(['ana@example.com', '  ana@example.com  ', 'ana+recipes@mail.example.co'])('accepts "%s"', (email) => {
@@ -14,16 +14,45 @@ describe('isValidEmail', () => {
 })
 
 describe('passwordProblem', () => {
-  it('accepts a password of the minimum length', () => {
-    expect(passwordProblem('kx7mq2vz')).toBeNull()
+  // No uppercase letter, no lowercase letter, few different characters, and a space as the symbol.
+  it.each(['zqkvmw7!', 'ZQKVMW7!', '7!7!7!7!', 'correct horse battery 9'])('accepts "%s"', (password) => {
+    expect(passwordProblem(password)).toBeNull()
   })
 
-  it('asks for more characters when the password is too short', () => {
-    expect(passwordProblem('kx7mq2v')).toBe('Use at least 8 characters.')
+  it('asks for more characters when only the length is wrong', () => {
+    expect(passwordProblem('zqkv7m!')).toBe('Use at least 8 characters.')
   })
 
-  it('rejects a common password, whatever its case', () => {
-    expect(passwordProblem('PassWord')).toMatch(/easy to guess/)
+  it.each([
+    ['zqkvmwp!', 'Add a number.'],
+    ['zqkvmwp7', 'Add a symbol, like ! or ?.'],
+    ['zqkvmwpx', 'Add a number and a symbol, like ! or ?.'],
+  ])('says what "%s" is missing', (password, message) => {
+    expect(passwordProblem(password)).toBe(message)
+  })
+})
+
+describe('nameProblem', () => {
+  it.each(['Ana', ' Ana ', "O'Brien", 'Mary Jane', '李', '𠮷'.repeat(50), 'e\u0301'.repeat(50)])('accepts "%s"', (name) => {
+    expect(nameProblem(name, 'first name')).toBeNull()
+  })
+
+  it.each(['', '   '])('asks for a name when given "%s"', (name) => {
+    expect(nameProblem(name, 'last name')).toEqual({ message: 'Enter your last name.', bad: false })
+  })
+
+  it.each(['\u200B', '\u200C\u200D', ' \u202E '])('treats the invisible name %j as missing', (name) => {
+    expect(nameProblem(name, 'first name')).toEqual({ message: 'Enter your first name.', bad: false })
+  })
+
+  it('strips invisible and direction override characters, but keeps joiners', () => {
+    expect(normalizeName('\u202EAn\u200Ba\u0007')).toBe('Ana')
+    expect(normalizeName('می\u200Cنا')).toBe('می\u200Cنا')
+    expect(normalizeName('क्\u200Dष')).toBe('क्\u200Dष')
+  })
+
+  it('refuses more than 50 characters', () => {
+    expect(nameProblem('a'.repeat(51), 'first name')).toEqual({ message: 'Use 50 characters or fewer.', bad: true })
   })
 })
 

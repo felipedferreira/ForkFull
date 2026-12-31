@@ -1,7 +1,7 @@
 ---
 title: Authentication decisions
 sidebar_label: Decisions
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 Add new decisions here as they are made. When one changes, mark the old one as replaced instead of
@@ -10,7 +10,7 @@ deleting it.
 ## Decided
 
 Taken from the code, [pull request #10](https://github.com/felipedferreira/ForkFull/pull/10) and
-the issues, last checked December 27, 2026. A reason is given only where one was recorded or follows
+the issues, last checked December 28, 2026. A reason is given only where one was recorded or follows
 directly from the behavior.
 
 ### Scope and structure
@@ -39,14 +39,30 @@ directly from the behavior.
 
 | Decision | Reason |
 |---|---|
-| One page: email, username and password. Decided December 26, 2026 | Fewer fields before a cook has an account |
-| Display name and cuisines come after the account exists, and can be skipped | Neither is needed to start |
+| One page: first name, last name, email, username and password | Few fields before a cook has an account. One page since December 26, 2026; names added December 27, 2026 |
+| First and last name are required, 1 to 50 characters, in any alphabet. Decided December 27, 2026 | ForkFull is a social network, so cooks are known by name. This shuts out people who use only one name; accepted for now |
+| The full name is shown on the cook's public page, and sign-up says so | The cook should know before typing it |
+| No separate display name | It would be a third name to store and explain |
+| Cuisines come after the account exists, and can be skipped | Not needed to start |
 | No confirm-password field; the password can be shown instead | One field less, and typos can still be caught |
 | The username is the cook's public address, `forkfull.com/<username>`, and also signs them in | |
 | App addresses and official-sounding names cannot be usernames | A public page must never clash with an app page |
 | A failed username check does not block sign-up | Creating the account is what finally decides |
 | Sign-up says when an email is already registered | The cook needs to know why the account was not created. See the open question on enumeration |
-| Passwords need 8 characters and must not be common; no character-type rules | |
+| Passwords need at least 8 characters and a digit and a symbol. No uppercase or lowercase letter is required. Decided December 28, 2026 | The screen and the backend apply the same rules |
+
+### Accounts backend
+
+Decided December 27, 2026, except where noted.
+
+| Decision | Reason |
+|---|---|
+| ASP.NET Core Identity stores and hashes passwords, without its ready-made endpoints | Less security code of our own, and its endpoints would not match the screens |
+| PostgreSQL 18 is the database. The `Accounts` tables live in a schema named `accounts` | Each module owns its data |
+| `Profiles` stores first name, last name and cuisines. `Accounts` stores only email, username and password | `Accounts` holds only what signs a cook in |
+| An email belongs to one account, whatever its letter case, and the database enforces it too | Two registrations at the same moment would both pass a check in code |
+| 3 failed attempts lock an account for 5 minutes. Both numbers are configuration | They can change without a code change |
+| Migrations are not applied at startup. Apply them by hand with `dotnet ef database update` | How production applies them is not decided |
 
 ### Look
 
@@ -80,6 +96,22 @@ which is private to its owner. The exact colors are in `src/index.css`.
 
 ## Replaced
 
+### No character-type rules for passwords
+
+Replaced on December 28, 2026.
+
+| Earlier decision | Now |
+|---|---|
+| Passwords need 8 characters and must not be common; no character-type rules | They also need a digit and a symbol |
+
+### Common-password check
+
+Replaced on December 28, 2026. No reason was recorded.
+
+| Earlier decision | Now |
+|---|---|
+| Passwords must not be common, from a list of eight entries, on the sign-up screen and in the backend | Removed. Passwords are checked for length, a digit and a symbol only |
+
 ### Earlier looks
 
 | Earlier look | Why it was replaced |
@@ -93,6 +125,15 @@ which is private to its owner. The exact colors are in `src/index.css`.
 Replaced on December 27, 2026. The buttons, links, chips, toast and message icons were our own
 components. They are now Radix's.
 
+### Name after the account exists
+
+Replaced on December 27, 2026.
+
+| Earlier decision | Now |
+|---|---|
+| Sign-up asks for email, username and password only | It also asks for first and last name |
+| An optional display name is asked on the welcome page | The welcome page asks only for cuisines |
+
 ### Three-step sign-up
 
 Replaced on December 26, 2026.
@@ -100,7 +141,7 @@ Replaced on December 26, 2026.
 | Earlier decision | Now |
 |---|---|
 | Three steps: account, username, cuisines | One page, then an optional profile |
-| Sign-up asks for first name, last name and a password confirmation | Email, username and password only |
+| Sign-up asks for first name, last name and a password confirmation | The names were dropped, then added again on December 27, 2026 (see above). There is still no confirmation |
 | Cuisines are picked before the account is created | After it is created |
 
 ### First OpenSpec plan
@@ -121,15 +162,11 @@ prototype. These are the plans it held that no longer apply.
 - **Sessions:** cookie sign-in is planned. Lifetime, expiry, cookie flags and what "Keep me logged
   in" changes are still open ([issue #3](https://github.com/felipedferreira/ForkFull/issues/3)).
   Tokens are parked ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
-- **Password storage:** ASP.NET Core Identity is planned; lockout settings are still open
-  ([issue #12](https://github.com/felipedferreira/ForkFull/issues/12)).
-- **Abuse protection:** rate limits and lockout for sign-in, recovery and the username check.
+- **Abuse protection:** rate limits for sign-in, recovery and the username check.
 - **Account enumeration:** recovery does not reveal whether an email is registered, but sign-up
   does. Accept that with rate limiting, or change sign-up to rely on email verification.
 - **Reset link:** the screen for setting a new password is designed but not built. How long a link
   lasts is not decided.
 - **Public page addresses:** `/<username>` or `/@<username>`. With `@`, a username could never match an
   app address, and the reserved list would only need the official-sounding names.
-- **Data ownership:** the optional profile step collects a display name and cuisines. Decide
-  whether `Accounts` or `Profiles` stores them.
 - **Unverified accounts:** what a cook can do before confirming their email.

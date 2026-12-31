@@ -13,7 +13,7 @@ const RECIPE_TITLE_ID = 'landing-recipe'
 const FOLLOW_TITLE_ID = 'landing-follow'
 
 // Made-up content that shows what a cook's page and a recipe look like.
-const SAMPLE_COOK = { name: 'Ana Ribeiro', address: 'forkfull.com/anacooks' }
+const SAMPLE_COOK = { firstName: 'Ana', lastName: 'Ribeiro', address: 'forkfull.com/anacooks' }
 
 const SAMPLE_CATEGORIES = ['All recipes', 'Breads', 'Party sweets', 'Sunday lunch']
 
@@ -59,7 +59,7 @@ export function Home() {
           {user ? (
             <>
               <span className={styles.who}>
-                <Avatar name={user.name} handle={user.handle} size="small" />
+                <Avatar firstName={user.firstName} lastName={user.lastName} handle={user.handle} size="small" />
                 <span className={styles.handle}>@{user.handle}</span>
               </span>
               <Link asChild underline="always" weight="bold">
@@ -101,7 +101,7 @@ export function Home() {
             />
             <figcaption>
               <b>Pão de queijo</b>
-              <span>From {SAMPLE_COOK.name}'s kitchen</span>
+              <span>From {SAMPLE_COOK.firstName} {SAMPLE_COOK.lastName}'s kitchen</span>
             </figcaption>
           </figure>
         </section>
@@ -115,9 +115,11 @@ export function Home() {
             {/* A picture of a page, not a working one: nothing in it can be clicked. */}
             <figure className={styles.sample} aria-label="Example of a cook's page">
               <div className={styles.cook}>
-                <Avatar name={SAMPLE_COOK.name} size="large" />
+                <Avatar firstName={SAMPLE_COOK.firstName} lastName={SAMPLE_COOK.lastName} size="large" />
                 <div>
-                  <p className={styles.cookName}>{SAMPLE_COOK.name}</p>
+                  <p className={styles.cookName}>
+                    {SAMPLE_COOK.firstName} {SAMPLE_COOK.lastName}
+                  </p>
                   <p className={styles.muted}>{SAMPLE_COOK.address}</p>
                 </div>
               </div>

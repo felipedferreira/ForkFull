@@ -16,7 +16,7 @@ describe('App', () => {
   it('says so when a cook logs in and out, one message at a time', async () => {
     stubBrowserApis()
     const typist = userEvent.setup()
-    vi.spyOn(accountService, 'signIn').mockResolvedValue({ ok: true, user: { handle: 'ana', name: 'ana' } })
+    vi.spyOn(accountService, 'signIn').mockResolvedValue({ ok: true, user: { handle: 'ana', firstName: 'Ana', lastName: 'Ribeiro' } })
     render(<App />)
 
     await typist.click(await screen.findByRole('link', { name: 'Log in' }))
@@ -25,11 +25,11 @@ describe('App', () => {
     await typist.click(screen.getByRole('button', { name: 'Log in' }))
 
     // A message can be on screen and, for screen readers, in a status line too.
-    expect((await screen.findAllByText('Logged in as @ana.')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Welcome back, Ana.')).length).toBeGreaterThan(0)
 
     await typist.click(await screen.findByRole('button', { name: 'Log out' }))
 
     expect((await screen.findAllByText("You're logged out. See you soon!")).length).toBeGreaterThan(0)
-    expect(screen.queryAllByText('Logged in as @ana.')).toHaveLength(0)
+    expect(screen.queryAllByText('Welcome back, Ana.')).toHaveLength(0)
   })
 })

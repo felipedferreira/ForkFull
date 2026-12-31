@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ForkFull.AppHost/ForkFull.AppHost.csproj" />
     <Project Path="src/ForkFull.Ports/ForkFull.Ports.csproj" />
     <Project Path="src/ForkFull.SharedKernel/ForkFull.SharedKernel.csproj" />
     <Project Path="src/ForkFull.Web/ForkFull.Web.csproj" />

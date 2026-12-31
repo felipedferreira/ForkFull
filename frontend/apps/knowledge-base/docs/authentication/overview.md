@@ -1,7 +1,7 @@
 ---
 title: Authentication overview
 sidebar_label: Overview
-sidebar_position: 1
+sidebar_position: 2
 ---
 
 How a cook creates an account, signs in and gets back in. See [Decisions](decisions.md) for what
@@ -9,14 +9,15 @@ has been settled and what is still open.
 
 ## Status
 
-As of December 26, 2026, only the screens exist. The confirm-email and reset-password screens are
+As of December 28, 2026, the screens and the account store exist, but nothing connects them. The confirm-email and reset-password screens are
 designed but not built.
 
 | Part | State |
 |---|---|
 | Sign-up, welcome, log-in and recovery screens | Built |
 | Client-side validation | Built |
-| Accounts API, database, password storage | Not started |
+| Account store in PostgreSQL, password rules, lockout settings | Built |
+| Accounts API | Not started |
 | Sessions and tokens | Not designed |
 | Email verification and recovery email | Not started |
 
@@ -26,8 +27,8 @@ Every account action reports "not connected", so no screen pretends that somethi
 
 | URL | Screen |
 |---|---|
-| `/sign-up` | Email, username and password |
-| `/welcome` | Once the account exists: the cook's public address, an optional name and optional cuisines |
+| `/sign-up` | First name, last name, email, username and password |
+| `/welcome` | Once the account exists: the cook's public address and optional cuisines |
 | `/sign-in` | Email or username, password, "Keep me logged in" |
 | `/sign-in/trouble` | Forgotten password or username: enter the sign-up email |
 
@@ -48,13 +49,19 @@ flowchart LR
 
 ## Rules the screens enforce
 
-These run in the browser only. The API must enforce its own.
+These run in the browser. The `Accounts` module already enforces the password rules, unique emails and
+the characters allowed in a username; the API must enforce the rest.
 
 | Field | Rule |
 |---|---|
+| First name, last name | Required. 1 to 50 characters after removing control and format characters (except tab, U+200C and U+200D), trimming surrounding spaces and NFC normalization, counted in Unicode code points. Any alphabet and punctuation; capitalization is kept as typed |
 | Email | Looks like `name@domain.tld`; trimmed and lowercased at sign-up and recovery |
-| Password | At least 8 characters and not on a short list of common passwords. No required character types |
+| Password | At least 8 characters, with a digit and a symbol. A symbol is anything other than `a-z`, `A-Z` and `0-9`, including a space |
 | Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number. Not on the reserved list |
+
+The full name is public: it is shown on the cook's page, and sign-up says so above the name fields. Email is never shown. The app welcomes a cook by first name, and their avatar shows the first letter of each name.
+
+The API should count name length the same way as the screens. C# `string.Length` counts UTF-16 units, which gives a larger number for some characters.
 
 The reserved list, in `auth/reservedHandles.ts`, holds app addresses and official-sounding names.
 Add every new top-level address to it.
@@ -71,7 +78,7 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | `router.tsx` | The routes |
 | `auth/accountService.ts` | The boundary with the backend: log in, check username, create account, save profile, request recovery |
 | `auth/signInForm.ts`, `auth/signUpForm.ts` | Form values and field rules |
-| `auth/validation.ts` | Email, password and username rules |
+| `auth/validation.ts` | Name, email, password and username rules |
 | `auth/pages/`, `auth/components/` | The account pages and the frame they share |
 | `components/` | Controls for any page that add to Radix: fields, the submit button, form errors, avatars and the theme switch |
 | `forms/` | Helpers for any form: submit it, run one request at a time, and move focus to a field |
@@ -79,7 +86,8 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | `index.css` | The colors and type of the whole app, light and dark |
 | `theme/radix.css` | Makes Radix look like ForkFull |
 
-On the backend, the `Accounts` module owns sign-up and login. It has no code yet. See the
+On the backend, the `Accounts` module owns sign-up and login. So far it has
+the account store, password rules and lockout settings, but no endpoints. See the
 [architecture doc](../architecture.md).
 
 ## What the API must return
@@ -89,10 +97,10 @@ as `unavailable` instead of throwing.
 
 | Call | Success | Refusals |
 |---|---|---|
-| `signIn(identifier, password, keepSignedIn)` | The logged-in cook | `invalid-credentials` |
+| `signIn(identifier, password, keepSignedIn)` | The logged-in cook: username, first name and last name | `invalid-credentials` |
 | `checkHandle(username)` | Whether it is available, with suggestions if not | |
-| `createAccount(account)` | The account exists and the cook is logged in | `email-taken`, `handle-taken` with suggestions |
-| `saveProfile(profile)` | The name and cuisines are saved | |
+| `createAccount(account)`: first name, last name, email, username, password | The account exists and the cook is logged in | `email-taken`, `handle-taken` with suggestions |
+| `saveProfile(profile)` | The cuisines are saved | |
 | `requestRecovery(email)` | The same whether or not an account uses the email | |
 
 While a request runs, its button shows what is happening and ignores further clicks. A taken email
@@ -116,7 +124,6 @@ creating the account is what finally decides.
 | [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Build step 3: sign-in and sign-out |
 | [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Build step 4: email verification and password recovery |
 | [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Build step 5: connect the screens to the API |
-| [#11](https://github.com/felipedferreira/ForkFull/issues/11) | Remaining screen checks and gaps |
 | [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server (parked) |
 | [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA |
 | [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Login page UI shell (closed) |
