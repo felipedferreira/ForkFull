@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { RESERVED_HANDLES } from './reservedHandles'
-import { handleProblem, isValidEmail, nameProblem, normalizeHandle, passwordProblem } from './validation'
+import { handleProblem, isValidEmail, nameProblem, normalizeHandle, normalizeName, passwordProblem } from './validation'
 
 describe('isValidEmail', () => {
   it.each(['ana@example.com', '  ana@example.com  ', 'ana+recipes@mail.example.co'])('accepts "%s"', (email) => {
@@ -39,6 +39,16 @@ describe('nameProblem', () => {
 
   it.each(['', '   '])('asks for a name when given "%s"', (name) => {
     expect(nameProblem(name, 'last name')).toEqual({ message: 'Enter your last name.', bad: false })
+  })
+
+  it.each(['\u200B', '\u200C\u200D', ' \u202E '])('treats the invisible name %j as missing', (name) => {
+    expect(nameProblem(name, 'first name')).toEqual({ message: 'Enter your first name.', bad: false })
+  })
+
+  it('strips invisible and direction override characters, but keeps joiners', () => {
+    expect(normalizeName('\u202EAn\u200Ba\u0007')).toBe('Ana')
+    expect(normalizeName('می\u200Cنا')).toBe('می\u200Cنا')
+    expect(normalizeName('क्\u200Dष')).toBe('क्\u200Dष')
   })
 
   it('refuses more than 50 characters', () => {

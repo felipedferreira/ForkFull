@@ -9,9 +9,15 @@ export const EMAIL_PROBLEM = 'Enter an email like name@example.com.'
 
 export const MAX_NAME_LENGTH = 50
 
-// The form of a name that is checked and sent: no surrounding spaces, accents composed.
+// Control and format characters, such as zero-width spaces and direction overrides. The tab and the
+// two joiners (U+200C, U+200D) stay: some scripts need the joiners.
+const HIDDEN_IN_NAMES = /(?![\t\u200C\u200D])[\p{Cc}\p{Cf}]/gu
+const BLANK_NAME = /^[\s\u200C\u200D]*$/
+
+// The form of a name that is checked and sent: no hidden characters or surrounding spaces, accents composed.
 export function normalizeName(value: string): string {
-  return value.trim().normalize('NFC')
+  const name = value.replace(HIDDEN_IN_NAMES, '').trim().normalize('NFC')
+  return BLANK_NAME.test(name) ? '' : name
 }
 
 // Any alphabet and punctuation is fine. Length is counted in code points, not UTF-16 units.
