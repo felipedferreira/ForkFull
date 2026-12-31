@@ -40,4 +40,28 @@ public class ApiFoundationTests
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("/scalar")]
+    [InlineData("/openapi/v1.json")]
+    public async Task The_documentation_is_served_in_Production_when_enabled(string address)
+    {
+        await using var api = new ApiFactory(ApiFactory.NoDatabase, "Production", documentationEnabled: "true");
+
+        var response = await api.CreateClient().GetAsync(address);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/scalar")]
+    [InlineData("/openapi/v1.json")]
+    public async Task The_documentation_can_be_turned_off_in_Development(string address)
+    {
+        await using var api = new ApiFactory(ApiFactory.NoDatabase, "Development", documentationEnabled: "false");
+
+        var response = await api.CreateClient().GetAsync(address);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

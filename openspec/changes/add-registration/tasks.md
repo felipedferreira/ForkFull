@@ -11,6 +11,7 @@ In `backend/src/ForkFull.Web/` unless noted.
 - [x] 1.2 Add problem details, the exception handler, status code pages and `ThrowOnBadRequest = false` to `Program.cs`. Verify: a test shows that an unknown address returns a `404` problem document
 - [x] 1.3 Add `Microsoft.AspNetCore.OpenApi` 10.0.16 and `Scalar.AspNetCore` 3.6.0, map both in Development only, turn off Scalar's outside services, and set `launchUrl` to `scalar`. Verify: tests show `/scalar` and `/openapi/v1.json` return `200` in Development and `404` in Production
 - [x] 1.4 Add the Scalar address to `README.md` (replacing "has no endpoints yet") and `AGENTS.md`. Verify: the address opens when the app is started as each file describes
+- [x] 1.5 Make the documentation switchable: `Documentation:Enabled` turns `/scalar` and `/openapi/v1.json` on or off in any environment, and unset means Development only. Set it to `true` in `compose.yaml`. Verify: tests show the pages are served in Production when `true` and return `404` in Development when `false`, and the Production default still returns `404`
 
 ## 2. Account store interface
 

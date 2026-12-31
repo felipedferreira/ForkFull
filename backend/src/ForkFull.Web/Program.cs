@@ -24,7 +24,11 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+// On in Development unless Documentation:Enabled says otherwise. Other environments need Documentation:Enabled=true.
+var documentationEnabled = builder.Configuration.GetValue<bool?>("Documentation:Enabled")
+    ?? builder.Environment.IsDevelopment();
+
+if (documentationEnabled)
 {
     app.MapOpenApi();
     // No outside services: requests go straight to this API.

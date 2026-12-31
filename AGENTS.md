@@ -18,7 +18,7 @@ Backend, from the repo root:
 - Build: `dotnet build backend/ForkFull.slnx`
 - Run: `dotnet run --project backend/src/ForkFull.Web --launch-profile https` (https://localhost:4611,
   HTTPS only)
-- Try the API: https://localhost:4611/scalar, in Development only. The OpenAPI document is at `/openapi/v1.json`.
+- Try the API: https://localhost:4611/scalar, in Development only unless `Documentation:Enabled` is `true`. The OpenAPI document is at `/openapi/v1.json`.
 - Test one category: `dotnet test backend/tests/ForkFull.Unit.Tests`
   (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
 - Start the local database and the API: `dotnet run --project backend/src/ForkFull.AppHost` (Docker must be

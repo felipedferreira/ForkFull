@@ -23,11 +23,21 @@ requests to it.
 - **WHEN** a developer opens `/scalar` in Development and sends a valid registration
 - **THEN** the page shows the `201` answer and the account is saved
 
-### Requirement: Documentation only in Development
-The API SHALL NOT serve the API description or the interactive page outside Development.
+### Requirement: Documentation switch
+The API SHALL serve the API description and the interactive page when `Documentation:Enabled` is `true`. When
+that setting is not present, it SHALL serve them in Development only. When the setting is `false`, it SHALL NOT
+serve them in any environment.
 
-#### Scenario: Production
-- **WHEN** a client opens `/scalar` or `/openapi/v1.json` in Production
+#### Scenario: Production by default
+- **WHEN** a client opens `/scalar` or `/openapi/v1.json` in Production and the setting is not present
+- **THEN** the answer is `404`
+
+#### Scenario: Enabled outside Development
+- **WHEN** `Documentation:Enabled` is `true` and a client opens `/scalar` or `/openapi/v1.json` in Production
+- **THEN** the page or document is served
+
+#### Scenario: Disabled in Development
+- **WHEN** `Documentation:Enabled` is `false` and a client opens `/scalar` or `/openapi/v1.json` in Development
 - **THEN** the answer is `404`
 
 ### Requirement: Requests stay local
