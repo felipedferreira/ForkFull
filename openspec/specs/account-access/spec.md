@@ -136,7 +136,7 @@ The sign-up page SHALL create an account from a first name, a last name, an emai
 - **THEN** the cook is logged in and sent to `/welcome`
 
 #### Scenario: Invalid details
-- **WHEN** the visitor submits a missing or too long name, an invalid email, a username outside the format rules, or a password that is too short or common
+- **WHEN** the visitor submits a missing or too long name, an invalid email, a username outside the format rules, or a password that is too short or missing a digit or a symbol
 - **THEN** each field shows how to fix it and no account is requested
 
 #### Scenario: Email already in use
@@ -215,3 +215,36 @@ spaces, in any alphabet, and SHALL say before they are typed that the name is sh
 #### Scenario: New cook identified by name
 - **WHEN** an account is created
 - **THEN** the cook's avatar shows the initials of the first and last name
+
+### Requirement: Password rules at sign-up
+Sign-up SHALL require a password of at least 8 characters with a digit from `0` to `9` and a symbol.
+A symbol is any character other than `a-z`, `A-Z` and `0-9`. The field SHALL show one problem at a time:
+length first, then what is missing.
+
+#### Scenario: Rules shown before typing
+- **WHEN** the visitor opens the sign-up page
+- **THEN** the password field says "At least 8 characters, a number and a symbol."
+
+#### Scenario: Too short
+- **WHEN** the visitor submits the password `zqkv7m!`
+- **THEN** the field says "Use at least 8 characters." and no account is requested
+
+#### Scenario: No digit
+- **WHEN** the visitor submits the password `zqkvmwp!`
+- **THEN** the field says "Add a number." and no account is requested
+
+#### Scenario: No symbol
+- **WHEN** the visitor submits the password `zqkvmwp7`
+- **THEN** the field says "Add a symbol, like ! or ?." and no account is requested
+
+#### Scenario: No digit and no symbol
+- **WHEN** the visitor submits the password `zqkvmwpx`
+- **THEN** the field says "Add a number and a symbol, like ! or ?." and no account is requested
+
+#### Scenario: Password meets the rules
+- **WHEN** the visitor types `zqkvmw7!`
+- **THEN** the field shows "At least 8 characters, a number and a symbol" as a success message
+
+#### Scenario: Message changes are announced
+- **WHEN** the visitor has tried to submit and the password message changes while they type
+- **THEN** the new message is announced to screen readers once
