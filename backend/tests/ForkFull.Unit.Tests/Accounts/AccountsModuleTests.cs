@@ -85,8 +85,19 @@ public class AccountsModuleTests
     }
 
     [Fact]
-    public void Only_the_module_class_is_public() =>
-        Assert.Equal([typeof(AccountsModule)], typeof(AccountsModule).Assembly.GetExportedTypes());
+    public void Only_the_module_class_and_the_account_store_interface_are_public() =>
+        Assert.Equal(
+            [
+                "AccountsModule",
+                "CreateAccountResult",
+                "CreateAccountResult+Created",
+                "CreateAccountResult+EmailTaken",
+                "CreateAccountResult+UsernameTaken",
+                "IAccountStore",
+            ],
+            typeof(AccountsModule).Assembly.GetExportedTypes()
+                .Select(type => type.FullName!["ForkFull.Accounts.".Length..])
+                .Order(StringComparer.Ordinal));
 
     private static IdentityOptions Identity(params (string Key, string Value)[] settings)
     {

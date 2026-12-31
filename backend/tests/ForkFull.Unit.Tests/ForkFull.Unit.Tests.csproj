@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\Modules\Follows\ForkFull.Follows\ForkFull.Follows.csproj" />
     <ProjectReference Include="..\..\src\Modules\Profiles\ForkFull.Profiles\ForkFull.Profiles.csproj" />
     <ProjectReference Include="..\..\src\Modules\Recipes\ForkFull.Recipes\ForkFull.Recipes.csproj" />
+    <ProjectReference Include="..\..\src\ForkFull.Web\ForkFull.Web.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 // Usernames nobody can take: public pages live at forkfull.com/<username>, so a
 // username must never match an app address or look official. Add every new top-level
-// address here. The API must refuse the same names.
+// address here. The API refuses the same names, in ReservedUsernames.cs. Change both together.
 export const RESERVED_HANDLES = new Set([
   // Addresses in use or designed
   'sign-in',

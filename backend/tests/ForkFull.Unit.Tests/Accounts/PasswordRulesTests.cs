@@ -22,6 +22,28 @@ public class PasswordRulesTests
     public async Task Passwords_that_meet_every_rule_are_accepted(string password) =>
         Assert.Empty(await ErrorCodes(password));
 
+    [Fact]
+    public async Task The_account_store_reports_every_broken_rule()
+    {
+        var problems = await PasswordProblems("abc");
+
+        Assert.Equal(3, problems.Count);
+        Assert.Contains(problems, problem => problem.Contains("at least 8 characters"));
+        Assert.Contains(problems, problem => problem.Contains("digit"));
+        Assert.Contains(problems, problem => problem.Contains("non alphanumeric"));
+    }
+
+    [Fact]
+    public async Task The_account_store_reports_nothing_for_a_good_password() =>
+        Assert.Empty(await PasswordProblems("zqkvmw7!"));
+
+    private static async Task<IReadOnlyList<string>> PasswordProblems(string password)
+    {
+        await using var services = AccountsServices.Build();
+        await using var scope = services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IAccountStore>().CheckPasswordAsync(password);
+    }
+
     private static async Task<string[]> ErrorCodes(string password)
     {
         await using var services = AccountsServices.Build();

@@ -36,6 +36,8 @@ public static class AccountsModule
         services.AddIdentityCore<AccountUser>(ConfigureIdentity)
             .AddEntityFrameworkStores<AccountsDbContext>();
 
+        services.AddScoped<IAccountStore, IdentityAccountStore>();
+
         // OWASP minimum for PBKDF2 with HMAC-SHA512. The Identity default is 100,000.
         services.Configure<PasswordHasherOptions>(hasher => hasher.IterationCount = 210_000);
 
