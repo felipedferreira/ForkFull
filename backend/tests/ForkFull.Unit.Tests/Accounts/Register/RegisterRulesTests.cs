@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using ForkFull.Web.Features.Accounts.Register;
+using ForkFull.Web.Features.Accounts.Register.Application;
 
 namespace ForkFull.Unit.Tests.Accounts.Register;
 

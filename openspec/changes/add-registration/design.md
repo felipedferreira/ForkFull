@@ -26,17 +26,18 @@ Decided by the project owner on December 30, 2026, except points marked as a det
 
 ### The slice lives in Web, and the handler holds the logic
 
-`backend/src/ForkFull.Web/Features/Accounts/Register/` holds everything, all `internal`:
+`backend/src/ForkFull.Web/Features/Accounts/Register/` holds everything, all `internal`. `Http/` has
+the web side and `Application/` the logic:
 
 | Type | Job |
 |---|---|
-| `RegisterEndpoint` | HTTP results and OpenAPI details. No logic |
-| `Requests/RegisterRequest`, `Responses/RegisterResponse` | The JSON shapes, each in its own namespace |
-| `RegisterMapper` | Turns the request into a `RegisterCommand` |
-| `RegisterCommand` | `ICommand<RegisterResult>` with email, username and password |
-| `RegisterResult` | Created, invalid (errors by field), email taken or username taken |
-| `RegisterHandler` | Normalizes the email, collects errors, creates the account, logs its id |
-| `RegisterRules`, `ReservedUsernames` | Email and username rules, the same as the sign-up screen's |
+| `Http/RegisterEndpoint` | HTTP results and OpenAPI details. No logic |
+| `Http/RegisterRequest`, `Http/RegisterResponse` | The JSON shapes |
+| `Http/RegisterMapper` | Turns the request into a `RegisterCommand` |
+| `Application/RegisterCommand` | `ICommand<RegisterResult>` with email, username and password |
+| `Application/RegisterResult` | Created, invalid (errors by field), email taken or username taken |
+| `Application/RegisterHandler` | Normalizes the email, collects errors, creates the account, logs its id |
+| `Application/RegisterRules`, `Application/ReservedUsernames` | Email and username rules, the same as the sign-up screen's |
 
 - Alternative: the slice inside `Accounts`. The owner chose Web. It also avoids a limit of Mediator, whose
   generated code sits in Web and cannot use another project's `internal` handlers.

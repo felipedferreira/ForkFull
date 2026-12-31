@@ -1,5 +1,5 @@
 using ForkFull.Accounts;
-using ForkFull.Web.Features.Accounts.Register;
+using ForkFull.Web.Features.Accounts.Register.Application;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ForkFull.Unit.Tests.Accounts.Register;

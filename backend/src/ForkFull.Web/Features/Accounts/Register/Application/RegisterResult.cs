@@ -1,4 +1,4 @@
-namespace ForkFull.Web.Features.Accounts.Register;
+namespace ForkFull.Web.Features.Accounts.Register.Application;
 
 internal abstract record RegisterResult
 {

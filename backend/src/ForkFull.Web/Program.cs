@@ -1,5 +1,5 @@
 using ForkFull.Accounts;
-using ForkFull.Web.Features.Accounts.Register;
+using ForkFull.Web.Features.Accounts.Register.Http;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -1,7 +1,7 @@
 using ForkFull.Accounts;
 using Mediator;
 
-namespace ForkFull.Web.Features.Accounts.Register;
+namespace ForkFull.Web.Features.Accounts.Register.Application;
 
 internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<RegisterHandler> logger)
     : ICommandHandler<RegisterCommand, RegisterResult>

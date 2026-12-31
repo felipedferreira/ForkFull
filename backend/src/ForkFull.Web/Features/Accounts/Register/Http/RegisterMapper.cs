@@ -1,6 +1,6 @@
-using ForkFull.Web.Features.Accounts.Register.Requests;
+using ForkFull.Web.Features.Accounts.Register.Application;
 
-namespace ForkFull.Web.Features.Accounts.Register;
+namespace ForkFull.Web.Features.Accounts.Register.Http;
 
 // Translates the HTTP request into the message the handler takes.
 internal static class RegisterMapper

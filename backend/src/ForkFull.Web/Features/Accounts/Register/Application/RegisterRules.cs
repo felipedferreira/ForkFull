@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ForkFull.Web.Features.Accounts.Register;
+namespace ForkFull.Web.Features.Accounts.Register.Application;
 
 // The sign-up screen checks the same rules, in validation.ts. Change both together.
 // Password rules are in the Accounts module.

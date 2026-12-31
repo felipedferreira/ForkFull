@@ -82,9 +82,9 @@ Test coverage is on the run's summary page; it does not fail the run.
 - `ForkFull.SharedKernel` holds no ports and no business rules belonging to a single module.
 - A port with a separate adapter, or used by several modules, lives in `ForkFull.Ports`.
 - Keep module implementation types `internal`.
-- A feature is a vertical slice in `ForkFull.Web`: `Features/<Module>/<Feature>/` holds its endpoint, mapper, message,
-  handler, result and rules, all `internal`. HTTP shapes go in its `Requests/` and `Responses/` folders, one file and a
-  matching namespace each. `Features/Accounts/Register/` is the example.
+- A feature is a vertical slice in `ForkFull.Web`: `Features/<Module>/<Feature>/` has an `Http/` folder for its endpoint,
+  mapper, request and response, and an `Application/` folder for its message, handler, result and rules. Each has its own
+  file, a namespace that matches the folder, and is `internal`. `Features/Accounts/Register/` is the example.
 - An endpoint only translates between HTTP and the handler, through Mediator. The handler holds the logic and calls the
   modules and ports it needs, through their public interfaces.
 - Only `ForkFull.Web` references Mediator (`martinothamar/Mediator`, not MediatR). Modules do not send messages.

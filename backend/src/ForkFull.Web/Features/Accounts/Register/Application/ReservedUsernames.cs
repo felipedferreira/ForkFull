@@ -1,4 +1,4 @@
-namespace ForkFull.Web.Features.Accounts.Register;
+namespace ForkFull.Web.Features.Accounts.Register.Application;
 
 // Usernames nobody can take: they match an app address or look official.
 // The sign-up screen refuses the same names, in reservedHandles.ts. Change both together.

@@ -31,7 +31,8 @@ modules may use. Add one only when another module needs to call in.
 ## Features
 
 Each feature is a vertical slice: one folder in `ForkFull.Web` with everything it needs, such as
-`Features/Accounts/Register/`.
+`Features/Accounts/Register/`. Its `Http/` folder holds the endpoint, mapper, request and response. Its
+`Application/` folder holds the message, handler, result and rules.
 
 ```mermaid
 flowchart LR

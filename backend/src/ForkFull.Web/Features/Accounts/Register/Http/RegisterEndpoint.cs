@@ -1,9 +1,8 @@
-using ForkFull.Web.Features.Accounts.Register.Requests;
-using ForkFull.Web.Features.Accounts.Register.Responses;
+using ForkFull.Web.Features.Accounts.Register.Application;
 using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace ForkFull.Web.Features.Accounts.Register;
+namespace ForkFull.Web.Features.Accounts.Register.Http;
 
 // Translates between HTTP and the handler. The logic is in RegisterHandler.
 internal static class RegisterEndpoint
