@@ -197,7 +197,7 @@ prototype. These are the plans it held that no longer apply.
 - **Sessions:** how long tokens last, how they are refreshed and revoked, the cookie's flags and what "Keep me
   logged in" changes ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
 - **Sign-in before the token server:** whether sign-in ([issue #3](https://github.com/felipedferreira/ForkFull/issues/3))
-  starts with cookie sessions or waits for tokens. Both issues still describe cookies first, with tokens parked.
+  starts with cookie sessions or waits for tokens.
 - **Abuse protection:** rate limits for sign-in, recovery and the username check.
 - **Account enumeration:** recovery does not reveal whether an email is registered, but sign-up
   does. Accept that with rate limiting, or change sign-up to rely on email verification.
