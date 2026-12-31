@@ -10,7 +10,7 @@ In `backend/src/ForkFull.Web/` unless noted.
 - [x] 1.1 Add `Microsoft.AspNetCore.Mvc.Testing` 10.0.16 to `ForkFull.Integration.Tests`, expose the connection string of `AccountStoreFixture`, and add a helper that starts the app in a given environment with `UseSetting`. Verify: a test gets a `404` from an unknown address
 - [x] 1.2 Add problem details, the exception handler, status code pages and `ThrowOnBadRequest = false` to `Program.cs`. Verify: a test shows that an unknown address returns a `404` problem document
 - [x] 1.3 Add `Microsoft.AspNetCore.OpenApi` 10.0.16 and `Scalar.AspNetCore` 3.6.0, map both in Development only, turn off Scalar's outside services, and set `launchUrl` to `scalar`. Verify: tests show `/scalar` and `/openapi/v1.json` return `200` in Development and `404` in Production
-- [ ] 1.4 Add the Scalar address to `README.md` (replacing "has no endpoints yet") and `AGENTS.md`. Verify: the address opens when the app is started as each file describes
+- [x] 1.4 Add the Scalar address to `README.md` (replacing "has no endpoints yet") and `AGENTS.md`. Verify: the address opens when the app is started as each file describes
 
 ## 2. Account store interface
 
@@ -37,7 +37,7 @@ In `backend/src/ForkFull.Web/Features/Accounts/Register/` unless noted.
 
 - [x] 4.1 Run everything together. Verify: `dotnet build backend/ForkFull.slnx` adds no warnings, and `dotnet test backend/ForkFull.slnx` and, from `frontend/`, `bun run check` pass
 - [ ] 4.2 Start the AppHost and use https://localhost:4611/scalar to register an account, register it again, and send a bad password with a reserved username. Verify: `201`, `409` and `400` naming both fields; the browser sends requests only to the API; the saved row holds a password hash
-- [ ] 4.3 Stop the AppHost and run `docker compose up -d --build`. Verify: the images build and `/scalar` opens
+- [x] 4.3 Stop the AppHost and run `docker compose up -d --build`. Verify: the images build and `/scalar` opens
 
 ## Workflow follow-up
 
