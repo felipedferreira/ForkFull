@@ -3,8 +3,8 @@
 A social network for cooks. Create your page, organize recipes into your own categories,
 follow other cooks, and see their new recipes in your feed.
 
-> **Status:** early setup. The backend can store accounts but has no endpoints, and the sign-up and
-> log-in screens are not connected to it. None of the features above work yet.
+> **Status:** early setup. The API can register accounts, but the sign-up and log-in screens are not
+> connected to it. None of the features above work yet.
 
 ## Tech stack
 
@@ -38,8 +38,8 @@ it running while you work. The API itself never applies migrations; to change or
 To run only the database, use `docker compose up -d postgres` instead. It shares the AppHost's port and data, so
 run one or the other, not both.
 
-The API runs at https://localhost:4611 (HTTPS only) and has no endpoints yet. The Aspire dashboard runs at
-https://localhost:4601. Both use the .NET development certificate; trust it once with
+The API runs at https://localhost:4611 (HTTPS only). Read about its endpoints and try them at
+https://localhost:4611/scalar. The Aspire dashboard runs at https://localhost:4601. Both use the .NET development certificate; trust it once with
 `dotnet dev-certs https --trust`.
 
 ### Backend in Docker
@@ -51,7 +51,7 @@ dotnet dev-certs https -ep "$env:USERPROFILE\.aspnet\https\forkfull.pfx" -p fork
 ```
 
 Then choose **Docker Compose** in Rider's run list, or run `docker compose up -d --build` from the repository
-root. The API runs at https://localhost:4611. Stop the AppHost first: they use the same ports and data.
+root. The API runs at https://localhost:4611, with its documentation at `/scalar`. Stop the AppHost first: they use the same ports and data.
 
 ### Frontend
 

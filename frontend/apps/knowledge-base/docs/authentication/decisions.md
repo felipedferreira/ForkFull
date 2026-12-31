@@ -10,7 +10,7 @@ deleting it.
 ## Decided
 
 Taken from the code, [pull request #10](https://github.com/felipedferreira/ForkFull/pull/10) and
-the issues, last checked December 28, 2026. A reason is given only where one was recorded or follows
+the issues, last checked December 30, 2026. A reason is given only where one was recorded or follows
 directly from the behavior.
 
 ### Scope and structure
@@ -63,6 +63,20 @@ Decided December 27, 2026, except where noted.
 | An email belongs to one account, whatever its letter case, and the database enforces it too | Two registrations at the same moment would both pass a check in code |
 | 3 failed attempts lock an account for 5 minutes. Both numbers are configuration | They can change without a code change |
 | Migrations are not applied at startup. Apply them by hand with `dotnet ef database update` | How production applies them is not decided |
+
+### Registration API
+
+Decided December 30, 2026.
+
+| Decision | Reason |
+|---|---|
+| Features are vertical slices in `ForkFull.Web`. The handler holds the logic and reaches `Accounts` through a public interface | See [Features](../architecture.md#features) |
+| Mediator (`martinothamar/Mediator`) connects endpoints and handlers | Free, and it generates its code instead of using reflection |
+| Registering takes email, username and password only, for now | `Profiles` will store the names and is not built yet |
+| Registering does not sign the cook in | Sessions come with [issue #3](https://github.com/felipedferreira/ForkFull/issues/3) |
+| Every invalid field is reported at once | The cook can fix them in one go |
+| A username with capitals is refused, not changed | The cook sees the exact address they will get |
+| The API's pages (Scalar and OpenAPI) are served in Development only | Production should not describe itself to strangers |
 
 ### Look
 
