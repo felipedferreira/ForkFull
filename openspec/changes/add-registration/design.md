@@ -30,7 +30,9 @@ Decided by the project owner on December 30, 2026, except points marked as a det
 
 | Type | Job |
 |---|---|
-| `RegisterEndpoint` | Request and response shapes, HTTP results, OpenAPI details. No logic |
+| `RegisterEndpoint` | HTTP results and OpenAPI details. No logic |
+| `Requests/RegisterRequest`, `Responses/RegisterResponse` | The JSON shapes, each in its own namespace |
+| `RegisterMapper` | Turns the request into a `RegisterCommand` |
 | `RegisterCommand` | `ICommand<RegisterResult>` with email, username and password |
 | `RegisterResult` | Created, invalid (errors by field), email taken or username taken |
 | `RegisterHandler` | Normalizes the email, collects errors, creates the account, logs its id |

@@ -1,4 +1,5 @@
-using System.ComponentModel.DataAnnotations;
+using ForkFull.Web.Features.Accounts.Register.Requests;
+using ForkFull.Web.Features.Accounts.Register.Responses;
 using Mediator;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -20,9 +21,7 @@ internal static class RegisterEndpoint
     private static async Task<Results<Created<RegisterResponse>, ValidationProblem, ProblemHttpResult>> Register(
         RegisterRequest request, ISender sender, CancellationToken cancellationToken)
     {
-        var command = new RegisterCommand(request.Email, request.Username, request.Password);
-
-        return await sender.Send(command, cancellationToken) switch
+        return await sender.Send(request.ToCommand(), cancellationToken) switch
         {
             RegisterResult.Created created =>
                 TypedResults.Created((string?)null, new RegisterResponse(created.Id, created.Username)),
@@ -37,20 +36,4 @@ internal static class RegisterEndpoint
         title: title,
         statusCode: StatusCodes.Status409Conflict,
         extensions: new Dictionary<string, object?> { ["code"] = code });
-
-    // A class, not a record: a record's ToString() would print the password.
-    // [Required] only documents the fields. The handler checks them, so every problem is reported together.
-    internal sealed class RegisterRequest
-    {
-        [Required]
-        public string? Email { get; init; }
-
-        [Required]
-        public string? Username { get; init; }
-
-        [Required]
-        public string? Password { get; init; }
-    }
-
-    internal sealed record RegisterResponse(Guid Id, string Username);
 }
