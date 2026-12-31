@@ -91,8 +91,8 @@ The system SHALL refuse a password without a digit from `0` to `9`.
 - **THEN** it is accepted
 
 ### Requirement: Password symbol
-The system SHALL refuse a password without a symbol. A symbol is any character other than `a-z`,
-`A-Z`, `0-9` and a space.
+The system SHALL refuse a password without a symbol. A symbol is any character other than `a-z`, `A-Z`, `0-9`
+and a space.
 
 #### Scenario: No symbol
 - **WHEN** the password is `zqkvmwp7`
