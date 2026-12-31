@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\ForkFull.Accounts.Contracts\ForkFull.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ForkFull.SharedKernel\ForkFull.SharedKernel.csproj" />
   </ItemGroup>
 

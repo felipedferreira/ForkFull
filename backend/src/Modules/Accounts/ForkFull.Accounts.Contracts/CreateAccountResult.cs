@@ -1,4 +1,4 @@
-namespace ForkFull.Accounts;
+namespace ForkFull.Accounts.Contracts;
 
 public abstract record CreateAccountResult
 {

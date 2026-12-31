@@ -1,3 +1,4 @@
+using ForkFull.Accounts.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

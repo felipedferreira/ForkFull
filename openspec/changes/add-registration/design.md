@@ -46,7 +46,8 @@ the web side and `Application/` the logic:
 
 ### Accounts is reached through `IAccountStore` (detail)
 
-A public interface in `ForkFull.Accounts`, implemented by an internal `IdentityAccountStore`:
+A public interface in `ForkFull.Accounts.Contracts`, implemented by an internal `IdentityAccountStore` in
+`ForkFull.Accounts`:
 
 - `CheckPasswordAsync(password)` returns the problems found by Identity's password validators, so the rules stay in
   `AccountsModule.ConfigureIdentity` only.
@@ -54,6 +55,10 @@ A public interface in `ForkFull.Accounts`, implemented by an internal `IdentityA
 
 Alternative: the handler uses `UserManager<AccountUser>` directly. That makes `AccountUser` public and puts
 PostgreSQL error handling in Web, against the rule that database code stays in its module.
+
+The interface and its result type first lived in `ForkFull.Accounts`. The owner chose a `.Contracts` project on
+December 31, 2026, so `Accounts` has the same structure as `Profiles`, `Recipes` and `Follows`. `AccountsModule`
+stays in the main project, as its only public type.
 
 ### Finding every problem at once (detail)
 

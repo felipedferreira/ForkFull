@@ -1,4 +1,4 @@
-using ForkFull.Accounts;
+using ForkFull.Accounts.Contracts;
 using ForkFull.Web.Features.Accounts.Register.Application;
 using Microsoft.Extensions.Logging.Abstractions;
 

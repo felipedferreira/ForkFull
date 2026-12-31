@@ -87,9 +87,9 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | `index.css` | The colors and type of the whole app, light and dark |
 | `theme/radix.css` | Makes Radix look like ForkFull |
 
-On the backend, the `Accounts` module holds the account store, password rules and lockout settings. Registering is a
-slice in `backend/src/ForkFull.Web/Features/Accounts/Register/`. See the
-[architecture doc](../architecture.md).
+On the backend, the `Accounts` module holds the account store, password rules and lockout settings. Its public
+interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. Registering is a slice in
+`backend/src/ForkFull.Web/Features/Accounts/Register/`. See the [architecture doc](../architecture.md).
 
 ## The register endpoint
 

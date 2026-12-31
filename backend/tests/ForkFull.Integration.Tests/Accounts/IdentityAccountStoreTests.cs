@@ -1,4 +1,5 @@
 using ForkFull.Accounts;
+using ForkFull.Accounts.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 

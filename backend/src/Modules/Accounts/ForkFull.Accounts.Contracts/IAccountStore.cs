@@ -1,6 +1,6 @@
-namespace ForkFull.Accounts;
+namespace ForkFull.Accounts.Contracts;
 
-// How the rest of the app reaches accounts. Identity and the database stay inside this module.
+// How the rest of the app reaches accounts. Identity and the database stay inside ForkFull.Accounts.
 public interface IAccountStore
 {
     // What is wrong with the password, one message per broken rule. Empty when it is acceptable.

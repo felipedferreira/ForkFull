@@ -1,3 +1,4 @@
+using ForkFull.Accounts.Contracts;
 using ForkFull.Accounts.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

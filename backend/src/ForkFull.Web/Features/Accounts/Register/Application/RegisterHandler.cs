@@ -1,4 +1,4 @@
-using ForkFull.Accounts;
+using ForkFull.Accounts.Contracts;
 using Mediator;
 
 namespace ForkFull.Web.Features.Accounts.Register.Application;

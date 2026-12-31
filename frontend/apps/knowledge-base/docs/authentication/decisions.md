@@ -75,6 +75,7 @@ Decided December 30, 2026, except where noted.
 | Decision | Reason |
 |---|---|
 | Features are vertical slices in `ForkFull.Web`. The handler holds the logic and reaches `Accounts` through a public interface | See [Features](../architecture.md#features) |
+| That interface, `IAccountStore`, is in its own project, `ForkFull.Accounts.Contracts`. Decided December 31, 2026 | The same structure as `Profiles`, `Recipes` and `Follows` |
 | Mediator (`martinothamar/Mediator`) connects endpoints and handlers | Free, and it generates its code instead of using reflection |
 | Registering takes email, username and password only, for now | `Profiles` will store the names and is not built yet |
 | Registering does not sign the cook in | Sessions come with [issue #3](https://github.com/felipedferreira/ForkFull/issues/3) |

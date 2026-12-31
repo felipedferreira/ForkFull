@@ -19,14 +19,16 @@ that protect it. Features, such as registering, are [slices in `Web`](#features)
 
 | Module | Responsibility | Has Contracts |
 |---|---|---|
-| Accounts | Accounts, passwords and lockout, for sign-up and login | No |
+| Accounts | Accounts, passwords and lockout, for sign-up and login | Yes |
 | Profiles | A cook's public page: name, bio, photo | Yes |
 | Recipes | Recipes, ingredients and each cook's categories | Yes |
 | Follows | Who follows whom | Yes |
 | Feed | New recipes from followed cooks; stores nothing | No |
 
-A `.Contracts` project is a module's public door: interfaces and data shapes that other
-modules may use. Add one only when another module needs to call in.
+A `.Contracts` project is a module's public door: the interfaces and data shapes that features in `Web` and
+other modules may use. `Accounts.Contracts`, for example, holds `IAccountStore` and `CreateAccountResult`. The
+module's main project then has one public type, the class that registers it, such as `AccountsModule`.
+Add a `.Contracts` project only when something outside the module needs to call in.
 
 ## Features
 
@@ -40,12 +42,13 @@ flowchart LR
     subgraph Web[ForkFull.Web, one slice]
         Endpoint -->|message, through Mediator| Handler
     end
-    Handler -->|public interface| Module[Module or port]
+    Handler -->|public interface| Module[Module.Contracts or port]
 ```
 
 - **The endpoint** turns a request into a message, and the handler's result into a response. It holds no logic.
 - **The handler** holds the feature's logic and calls the modules and ports it needs.
-- **A module** offers a public interface, such as `IAccountStore`, and keeps its types and database private.
+- **A module** offers a public interface in its `.Contracts` project, such as `IAccountStore`, and keeps its types and
+  database private.
 
 [Mediator](https://github.com/martinothamar/Mediator) generates the code that finds the handler, when the project is
 built. Only `Web` references it. Its generated code could not use `internal` handlers in another project.
@@ -60,8 +63,10 @@ flowchart TB
     AppHost[ForkFull.AppHost] -. launches by path .-> Web[ForkFull.Web]
 
     subgraph Modules
-        Accounts
         Feed
+        subgraph AccountsModule[Accounts]
+            Accounts --> AccountsContracts[Accounts.Contracts]
+        end
         subgraph FollowsModule[Follows]
             Follows --> FollowsContracts[Follows.Contracts]
         end
@@ -105,12 +110,12 @@ Update this diagram when you add a project or change a reference.
 
 - `AppHost` (the local Aspire orchestrator, run from Rider or `dotnet run`) has no project reference to
   `Web`: it launches it by file path.
-- `Web` references the five modules and both adapters.
+- `Web` references the five modules and both adapters. It gets each module's `Contracts` through the module.
 - Every module references `SharedKernel`.
 - Each adapter references `ForkFull.Ports`.
 - A module references `ForkFull.Ports` only when it needs a port. None do yet.
-- `Profiles`, `Recipes` and `Follows` reference their own `Contracts`.
-- `Feed` references those three `Contracts` projects.
+- `Accounts`, `Profiles`, `Recipes` and `Follows` reference their own `Contracts`.
+- `Feed` references the `Contracts` of `Profiles`, `Recipes` and `Follows`.
 
 ## Ports and adapters
 

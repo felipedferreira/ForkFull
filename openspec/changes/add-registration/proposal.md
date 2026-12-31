@@ -42,7 +42,8 @@ None. The sign-up screen in `account-access` does not change.
 ## Impact
 
 - `backend/src/ForkFull.Web`: the first feature slice, Mediator, OpenAPI, Scalar and error handling.
-- `backend/src/Modules/Accounts/ForkFull.Accounts`: a public interface for creating accounts. No migration.
+- `backend/src/Modules/Accounts/ForkFull.Accounts.Contracts`: a new project with a public interface for creating accounts.
+- `backend/src/Modules/Accounts/ForkFull.Accounts`: the implementation of that interface. No migration.
 - `backend/tests`: `ForkFull.Unit.Tests` references `ForkFull.Web`; integration tests call the API over HTTP.
 - New packages: `Mediator.Abstractions`, `Mediator.SourceGenerator`, `Microsoft.AspNetCore.OpenApi`,
   `Scalar.AspNetCore` and, for tests, `Microsoft.AspNetCore.Mvc.Testing`.

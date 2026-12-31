@@ -81,7 +81,8 @@ Test coverage is on the run's summary page; it does not fail the run.
 - Database code stays inside the owning module.
 - `ForkFull.SharedKernel` holds no ports and no business rules belonging to a single module.
 - A port with a separate adapter, or used by several modules, lives in `ForkFull.Ports`.
-- Keep module implementation types `internal`.
+- Keep module implementation types `internal`. Interfaces and data shapes that features or other modules use live in the
+  module's `.Contracts` project, such as `ForkFull.Accounts.Contracts`.
 - A feature is a vertical slice in `ForkFull.Web`: `Features/<Module>/<Feature>/` has an `Http/` folder for its endpoint,
   mapper, request and response, and an `Application/` folder for its message, handler, result and rules. Each has its own
   file, a namespace that matches the folder, and is `internal`. `Features/Accounts/Register/` is the example.

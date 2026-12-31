@@ -20,6 +20,7 @@ In `backend/src/Modules/Accounts/ForkFull.Accounts/`.
 - [x] 2.1 Add the public `IAccountStore` and its result type, the internal `IdentityAccountStore`, and a scoped registration in `AccountsModule`. Verify: integration tests cover created, email taken in other letter case, username taken, and both taken (email reported); a unit test covers `CheckPasswordAsync` with several broken rules
 - [x] 2.2 Map unique violations on `EmailIndex` and `UserNameIndex` to "taken", and let other failures through. Verify: integration tests that skip Identity's own check get "taken" for each index
 - [x] 2.3 In `AccountsModuleTests.cs`, replace `Only_the_module_class_is_public` with the exact list of allowed public types. Verify: `dotnet test backend/tests/ForkFull.Unit.Tests` passes, and `AccountUser` and `AccountsDbContext` are still `internal`
+- [x] 2.4 Move `IAccountStore` and `CreateAccountResult` to a new project, `ForkFull.Accounts.Contracts`, that `ForkFull.Accounts` references, and update the docs. Verify: a unit test shows `AccountsModule` is the only public type in `ForkFull.Accounts`, and `dotnet test backend/ForkFull.slnx` passes
 
 ## 3. Registration slice
 
