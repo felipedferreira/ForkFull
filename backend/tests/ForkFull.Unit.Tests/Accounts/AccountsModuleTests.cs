@@ -59,6 +59,14 @@ public class AccountsModuleTests
     }
 
     [Fact]
+    public void Passwords_are_hashed_with_210000_iterations()
+    {
+        using var services = AccountsServices.Build();
+
+        Assert.Equal(210_000, services.GetRequiredService<IOptions<PasswordHasherOptions>>().Value.IterationCount);
+    }
+
+    [Fact]
     public void User_options_match_the_username_and_email_rules()
     {
         var user = Identity().User;
