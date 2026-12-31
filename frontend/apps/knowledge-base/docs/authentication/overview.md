@@ -9,7 +9,7 @@ has been settled and what is still open.
 
 ## Status
 
-As of December 28, 2026, the screens and the account store exist, but nothing connects them. The confirm-email and reset-password screens are
+As of December 31, 2026, the API can register an account, but the screens are not connected to it. The confirm-email and reset-password screens are
 designed but not built.
 
 | Part | State |
@@ -17,8 +17,9 @@ designed but not built.
 | Sign-up, welcome, log-in and recovery screens | Built |
 | Client-side validation | Built |
 | Account store in PostgreSQL, password rules, lockout settings | Built |
-| Accounts API | Not started |
-| Sessions and tokens | Not designed |
+| Accounts API: register | Built |
+| Accounts API: username check, profile, sign-in, recovery | Not started |
+| Sessions and tokens | [Tokens decided](decisions.md#sign-in-and-recovery), not built |
 | Email verification and recovery email | Not started |
 
 Every account action reports "not connected", so no screen pretends that something worked.
@@ -49,22 +50,22 @@ flowchart LR
 
 ## Rules the screens enforce
 
-These run in the browser. The `Accounts` module already enforces the password rules, unique emails and
-the characters allowed in a username; the API must enforce the rest.
+These run in the browser. The API enforces the same rules for email, username and password when an account is
+registered. It does not take names yet.
 
 | Field | Rule |
 |---|---|
 | First name, last name | Required. 1 to 50 characters after removing control and format characters (except tab, U+200C and U+200D), trimming surrounding spaces and NFC normalization, counted in Unicode code points. Any alphabet and punctuation; capitalization is kept as typed |
 | Email | Looks like `name@domain.tld`; trimmed and lowercased at sign-up and recovery |
-| Password | At least 8 characters, with a digit and a symbol. A symbol is anything other than `a-z`, `A-Z` and `0-9`, including a space |
-| Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number. Not on the reserved list |
+| Password | At least 8 characters, with a digit and a symbol. A symbol is anything other than `a-z`, `A-Z`, `0-9` and a space. No spaces at all |
+| Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number. No spaces. Not on the reserved list |
 
 The full name is public: it is shown on the cook's page, and sign-up says so above the name fields. Email is never shown. The app welcomes a cook by first name, and their avatar shows the first letter of each name.
 
 The API should count name length the same way as the screens. C# `string.Length` counts UTF-16 units, which gives a larger number for some characters.
 
-The reserved list, in `auth/reservedHandles.ts`, holds app addresses and official-sounding names.
-Add every new top-level address to it.
+The reserved list holds app addresses and official-sounding names. It is in `auth/reservedHandles.ts` and, for the
+API, in `ReservedUsernames.cs`; a test checks that they match. Add every new top-level address to both.
 
 At log-in, anything containing `@` is checked as an email. Anything else is taken as a username.
 The log-in value is trimmed but not lowercased, so the API should match both without regard to case.
@@ -86,9 +87,21 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | `index.css` | The colors and type of the whole app, light and dark |
 | `theme/radix.css` | Makes Radix look like ForkFull |
 
-On the backend, the `Accounts` module owns sign-up and login. So far it has
-the account store, password rules and lockout settings, but no endpoints. See the
-[architecture doc](../architecture.md).
+On the backend, the `Accounts` module holds the account store, password rules and lockout settings. Its public
+interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. Registering is a slice in
+`backend/src/ForkFull.Web/Features/Accounts/Register/`. See the [architecture doc](../architecture.md).
+
+## The register endpoint
+
+`POST /api/accounts` takes `email`, `username` and `password`.
+
+| Result | Answer |
+|---|---|
+| Created | `201` with `id` and `username`. The cook is not signed in |
+| Invalid | `400` with the messages for each field in `errors` |
+| Email or username taken | `409` with the `code` `email-taken` or `username-taken`. If both are taken, `email-taken` |
+
+The screens call the second code `handle-taken`. Try the endpoint at https://localhost:4611/scalar while the API runs.
 
 ## What the API must return
 
@@ -124,7 +137,7 @@ creating the account is what finally decides.
 | [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Build step 3: sign-in and sign-out |
 | [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Build step 4: email verification and password recovery |
 | [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Build step 5: connect the screens to the API |
-| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server (parked) |
+| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server |
 | [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA |
 | [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Login page UI shell (closed) |
 | [#8](https://github.com/felipedferreira/ForkFull/issues/8) | Email verification (closed, now part of #4) |

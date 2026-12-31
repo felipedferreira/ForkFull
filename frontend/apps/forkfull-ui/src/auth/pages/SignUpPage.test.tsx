@@ -52,10 +52,25 @@ describe('SignUpPage', () => {
     expect(document.activeElement).toBe(firstName())
   })
 
-  it('creates the account with the email in lower case and the username without spaces', async () => {
+  it('creates the account with the email and the username in lower case', async () => {
     const typist = userEvent.setup()
     const createSpy = vi.spyOn(accountService, 'createAccount').mockResolvedValue({ ok: true })
     const session = await renderAccountPage('/sign-up', SignUpPage)
+
+    await typeName(typist)
+    await typist.type(email(), 'ana@example.com')
+    await typist.type(username(), 'Ana.Ribeiro')
+    await typist.type(password(), 'zqkvmw7!')
+    await typist.click(createAccount())
+
+    await vi.waitFor(() => expect(session.startWelcome).toHaveBeenCalledWith({ handle: 'ana.ribeiro', firstName: 'Ana', lastName: 'Ribeiro' }))
+    expect(createSpy).toHaveBeenCalledWith({ firstName: 'Ana', lastName: 'Ribeiro', email: 'ana@example.com', handle: 'ana.ribeiro', password: 'zqkvmw7!' })
+  })
+
+  it('refuses a username with a space and does not remove it, and requests no account', async () => {
+    const typist = userEvent.setup()
+    const createSpy = vi.spyOn(accountService, 'createAccount')
+    await renderAccountPage('/sign-up', SignUpPage)
 
     await typeName(typist)
     await typist.type(email(), 'ana@example.com')
@@ -63,8 +78,9 @@ describe('SignUpPage', () => {
     await typist.type(password(), 'zqkvmw7!')
     await typist.click(createAccount())
 
-    await vi.waitFor(() => expect(session.startWelcome).toHaveBeenCalledWith({ handle: 'anaribeiro', firstName: 'Ana', lastName: 'Ribeiro' }))
-    expect(createSpy).toHaveBeenCalledWith({ firstName: 'Ana', lastName: 'Ribeiro', email: 'ana@example.com', handle: 'anaribeiro', password: 'zqkvmw7!' })
+    await vi.waitFor(() => expect(isDescribedBy(username(), 'Use lowercase letters, numbers, dots, dashes and underscores only.')).toBe(true))
+    expect((username() as HTMLInputElement).value).toBe('ana ribeiro')
+    expect(createSpy).not.toHaveBeenCalled()
   })
 
   it('trims the names and keeps them as typed otherwise', async () => {
@@ -116,6 +132,22 @@ describe('SignUpPage', () => {
     await typist.click(createAccount())
 
     await vi.waitFor(() => expect(isDescribedBy(password(), 'Add a symbol, like ! or ?.')).toBe(true))
+    expect(document.activeElement).toBe(password())
+    expect(createSpy).not.toHaveBeenCalled()
+  })
+
+  it('refuses a password with a space, and requests no account', async () => {
+    const typist = userEvent.setup()
+    const createSpy = vi.spyOn(accountService, 'createAccount')
+    await renderAccountPage('/sign-up', SignUpPage)
+
+    await typeName(typist)
+    await typist.type(email(), 'ana@example.com')
+    await typist.type(username(), 'anaribeiro')
+    await typist.type(password(), 'zqkvmw 7!')
+    await typist.click(createAccount())
+
+    await vi.waitFor(() => expect(isDescribedBy(password(), 'Use no spaces.')).toBe(true))
     expect(document.activeElement).toBe(password())
     expect(createSpy).not.toHaveBeenCalled()
   })

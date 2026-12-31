@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/Accounts/">
+    <Project Path="src/Modules/Accounts/ForkFull.Accounts.Contracts/ForkFull.Accounts.Contracts.csproj" />
     <Project Path="src/Modules/Accounts/ForkFull.Accounts/ForkFull.Accounts.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Feed/">

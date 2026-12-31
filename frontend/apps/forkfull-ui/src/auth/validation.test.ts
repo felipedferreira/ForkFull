@@ -14,13 +14,22 @@ describe('isValidEmail', () => {
 })
 
 describe('passwordProblem', () => {
-  // No uppercase letter, no lowercase letter, few different characters, and a space as the symbol.
-  it.each(['zqkvmw7!', 'ZQKVMW7!', '7!7!7!7!', 'correct horse battery 9'])('accepts "%s"', (password) => {
+  // No uppercase letter, no lowercase letter, few different characters.
+  it.each(['zqkvmw7!', 'ZQKVMW7!', '7!7!7!7!'])('accepts "%s"', (password) => {
     expect(passwordProblem(password)).toBeNull()
   })
 
   it('asks for more characters when only the length is wrong', () => {
     expect(passwordProblem('zqkv7m!')).toBe('Use at least 8 characters.')
+  })
+
+  // A space is not a symbol, and no whitespace is allowed.
+  it.each(['correct horse battery 9', 'zqkvmw 7!', 'zqkvmw7! ', 'zqkvmw\t7!'])('refuses "%j" for its spaces', (password) => {
+    expect(passwordProblem(password)).toBe('Use no spaces.')
+  })
+
+  it('asks for the length before the spaces', () => {
+    expect(passwordProblem('ab cd')).toBe('Use at least 8 characters.')
   })
 
   it.each([
@@ -57,8 +66,12 @@ describe('nameProblem', () => {
 })
 
 describe('normalizeHandle', () => {
-  it('lowercases and removes spaces', () => {
-    expect(normalizeHandle(' Ana Ribeiro ')).toBe('anaribeiro')
+  it('lowercases and keeps spaces, so the format check refuses them', () => {
+    expect(normalizeHandle(' Ana Ribeiro ')).toBe(' ana ribeiro ')
+    expect(handleProblem('ana ribeiro')).toEqual({
+      message: 'Use lowercase letters, numbers, dots, dashes and underscores only.',
+      bad: true,
+    })
   })
 })
 

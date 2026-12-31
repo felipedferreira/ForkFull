@@ -10,7 +10,7 @@ deleting it.
 ## Decided
 
 Taken from the code, [pull request #10](https://github.com/felipedferreira/ForkFull/pull/10) and
-the issues, last checked December 28, 2026. A reason is given only where one was recorded or follows
+the issues, last checked December 31, 2026. A reason is given only where one was recorded or follows
 directly from the behavior.
 
 ### Scope and structure
@@ -34,6 +34,8 @@ directly from the behavior.
 | "Keep me logged in" is offered and on by default | |
 | The screens say "Log in" and "Log out", while the URLs stay `/sign-in` | |
 | One recovery flow by email: a single message brings the username and a password reset link | Covers a forgotten username and password together |
+| Once the token server exists ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)), ForkFull's own app and outside apps all sign in with tokens. Decided December 30, 2026 | |
+| On the website, a cookie holds the refresh token. The access token stays in memory, never in local or session storage. Decided December 30, 2026 | |
 
 ### Sign-up
 
@@ -50,6 +52,8 @@ directly from the behavior.
 | A failed username check does not block sign-up | Creating the account is what finally decides |
 | Sign-up says when an email is already registered | The cook needs to know why the account was not created. See the open question on enumeration |
 | Passwords need at least 8 characters and a digit and a symbol. No uppercase or lowercase letter is required. Decided December 28, 2026 | The screen and the backend apply the same rules |
+| Passwords cannot contain spaces or other whitespace, and a space is not a symbol. Decided December 31, 2026 | Spaces make signing in and support harder, and hide mistakes |
+| A space in a username is refused, not removed. Decided December 31, 2026 | The cook learns the rule |
 
 ### Accounts backend
 
@@ -62,7 +66,22 @@ Decided December 27, 2026, except where noted.
 | `Profiles` stores first name, last name and cuisines. `Accounts` stores only email, username and password | `Accounts` holds only what signs a cook in |
 | An email belongs to one account, whatever its letter case, and the database enforces it too | Two registrations at the same moment would both pass a check in code |
 | 3 failed attempts lock an account for 5 minutes. Both numbers are configuration | They can change without a code change |
-| Migrations are not applied at startup. Apply them by hand with `dotnet ef database update` | How production applies them is not decided |
+| The API does not apply migrations at startup. Locally, the AppHost and Docker Compose apply them first. Elsewhere, use `dotnet ef database update` | How production applies them is not decided |
+
+### Registration API
+
+Decided December 30, 2026, except where noted.
+
+| Decision | Reason |
+|---|---|
+| Features are vertical slices in `ForkFull.Web`. The handler holds the logic and reaches `Accounts` through a public interface | See [Features](../architecture.md#features) |
+| That interface, `IAccountStore`, is in its own project, `ForkFull.Accounts.Contracts`. Decided December 31, 2026 | The same structure as `Profiles`, `Recipes` and `Follows` |
+| Mediator (`martinothamar/Mediator`) connects endpoints and handlers | Free, and it generates its code instead of using reflection |
+| Registering takes email, username and password only, for now | `Profiles` will store the names and is not built yet |
+| Registering does not sign the cook in | Sessions come with [issue #3](https://github.com/felipedferreira/ForkFull/issues/3) |
+| Every invalid field is reported at once | The cook can fix them in one go |
+| A username with capitals is refused, not changed | The cook sees the exact address they will get |
+| The API's pages (Scalar and OpenAPI) are served in Development only, unless `Documentation:Enabled` turns them on or off. The setting was added December 31, 2026 | Production should not describe itself to strangers by default |
 
 ### Look
 
@@ -96,6 +115,23 @@ which is private to its owner. The exact colors are in `src/index.css`.
 
 ## Replaced
 
+### Tokens only for other apps
+
+Replaced on December 30, 2026.
+
+| Earlier decision | Now |
+|---|---|
+| Cookie sign-in, with a token server only if a mobile app or third-party client needs one | Every app uses tokens once the token server exists, including the website |
+
+### Spaces in passwords and usernames
+
+Replaced on December 31, 2026.
+
+| Earlier decision | Now |
+|---|---|
+| A password could contain spaces, and a space counted as its symbol | Spaces are refused, and a space is not a symbol |
+| The sign-up screen removed spaces from a username | It refuses them |
+
 ### No character-type rules for passwords
 
 Replaced on December 28, 2026.
@@ -110,7 +146,7 @@ Replaced on December 28, 2026. No reason was recorded.
 
 | Earlier decision | Now |
 |---|---|
-| Passwords must not be common, from a list of eight entries, on the sign-up screen and in the backend | Removed. Passwords are checked for length, a digit and a symbol only |
+| Passwords must not be common, from a list of eight entries, on the sign-up screen and in the backend | Removed. Passwords are checked for length, a digit, a symbol and spaces only |
 
 ### Earlier looks
 
@@ -159,9 +195,10 @@ prototype. These are the plans it held that no longer apply.
 
 ## Open
 
-- **Sessions:** cookie sign-in is planned. Lifetime, expiry, cookie flags and what "Keep me logged
-  in" changes are still open ([issue #3](https://github.com/felipedferreira/ForkFull/issues/3)).
-  Tokens are parked ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
+- **Sessions:** how long tokens last, how they are refreshed and revoked, the cookie's flags and what "Keep me
+  logged in" changes ([issue #5](https://github.com/felipedferreira/ForkFull/issues/5)).
+- **Sign-in before the token server:** whether sign-in ([issue #3](https://github.com/felipedferreira/ForkFull/issues/3))
+  starts with cookie sessions or waits for tokens.
 - **Abuse protection:** rate limits for sign-in, recovery and the username check.
 - **Account enumeration:** recovery does not reveal whether an email is registered, but sign-up
   does. Accept that with rate limiting, or change sign-up to rely on email verification.

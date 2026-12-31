@@ -49,6 +49,8 @@ services:
     pull_policy: build
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      # Serves /scalar and /openapi/v1.json. Set to false to hide them, or true to serve them outside Development.
+      Documentation__Enabled: "true"
       # HTTPS only. The base image listens on HTTP 8080 unless this is emptied.
       ASPNETCORE_HTTP_PORTS: ""
       ASPNETCORE_HTTPS_PORTS: "4611"

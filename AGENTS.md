@@ -18,6 +18,7 @@ Backend, from the repo root:
 - Build: `dotnet build backend/ForkFull.slnx`
 - Run: `dotnet run --project backend/src/ForkFull.Web --launch-profile https` (https://localhost:4611,
   HTTPS only)
+- Try the API: https://localhost:4611/scalar, in Development only unless `Documentation:Enabled` is `true`. The OpenAPI document is at `/openapi/v1.json`.
 - Test one category: `dotnet test backend/tests/ForkFull.Unit.Tests`
   (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
 - Start the local database and the API: `dotnet run --project backend/src/ForkFull.AppHost` (Docker must be
@@ -80,7 +81,15 @@ Test coverage is on the run's summary page; it does not fail the run.
 - Database code stays inside the owning module.
 - `ForkFull.SharedKernel` holds no ports and no business rules belonging to a single module.
 - A port with a separate adapter, or used by several modules, lives in `ForkFull.Ports`.
-- Keep module implementation types `internal`.
+- Keep module implementation types `internal`. Interfaces and data shapes that features or other modules use live in the
+  module's `.Contracts` project, such as `ForkFull.Accounts.Contracts`.
+- A feature is a vertical slice in `ForkFull.Web`: `Features/<Module>/<Feature>/` has an `Http/` folder for its endpoint,
+  mapper, request and response, and an `Application/` folder for its message, handler, result and rules. Each has its own
+  file, a namespace that matches the folder, and is `internal`. `Features/Accounts/Register/` is the example.
+- An endpoint only translates between HTTP and the handler, through Mediator. The handler holds the logic and calls the
+  modules and ports it needs, through their public interfaces.
+- Only `ForkFull.Web` references Mediator (`martinothamar/Mediator`, not MediatR). Modules do not send messages.
+- Messages and requests that hold a password are classes, not records: a record's `ToString()` prints every value.
 - Delete a project's `Placeholder.cs` once it has real code.
 - Local ports are in the 4600s. Do not use common defaults such as 3000 or 8080.
 

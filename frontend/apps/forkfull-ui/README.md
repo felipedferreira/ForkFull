@@ -1,6 +1,6 @@
 # ForkFull UI
 
-The ForkFull web app. It currently shows a "Coming soon" page.
+The ForkFull web app. It has a landing page and the account screens, which are not connected to the API yet.
 
 ```bash
 bun install   # installs the whole frontend workspace

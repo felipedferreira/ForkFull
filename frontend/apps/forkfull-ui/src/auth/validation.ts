@@ -37,16 +37,18 @@ export function isValidEmail(value: string): boolean {
 // in AccountsModule.cs.
 export function passwordProblem(password: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters.`
+  if (/\s/.test(password)) return 'Use no spaces.'
   const hasNumber = /[0-9]/.test(password)
-  const hasSymbol = /[^A-Za-z0-9]/.test(password)
+  const hasSymbol = /[^A-Za-z0-9\s]/.test(password)
   if (!hasNumber && !hasSymbol) return 'Add a number and a symbol, like ! or ?.'
   if (!hasNumber) return 'Add a number.'
   if (!hasSymbol) return 'Add a symbol, like ! or ?.'
   return null
 }
 
+// Only lowercases. Spaces stay, so the format check refuses them instead of hiding them.
 export function normalizeHandle(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, '')
+  return value.toLowerCase()
 }
 
 // Format rules and reserved names only. Availability is checked separately.
