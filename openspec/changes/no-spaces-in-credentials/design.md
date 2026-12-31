@@ -24,7 +24,8 @@ unchanged. Alternative: set `RequireNonAlphanumeric` to false and check symbols 
 and risks changing the other rules.
 
 **The space check comes from the spec, not from the symbol rule.** A password with a space is refused either way,
-so the server can report the space as one more error next to a missing digit or symbol. The sign-up screen shows
+so the server reports the space as one more error next to a missing digit or symbol. Identity does not notice a
+missing symbol when there is a space, so the whitespace validator reports that too. The sign-up screen shows
 one problem at a time, so it checks spaces right after length.
 
 **Whitespace, not only the space character.** Both sides refuse any whitespace, so a tab cannot slip through.

@@ -31,7 +31,7 @@ and a space.
 
 #### Scenario: Space as the symbol
 - **WHEN** the only character that is neither a letter nor a digit is a space, as in `zqkvmw 7`
-- **THEN** it is refused, because a space is not a symbol
+- **THEN** it is refused for containing a space and for having no symbol
 
 ## ADDED Requirements
 

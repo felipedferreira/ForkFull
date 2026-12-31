@@ -136,7 +136,7 @@ The sign-up page SHALL create an account from a first name, a last name, an emai
 - **THEN** the cook is logged in and sent to `/welcome`
 
 #### Scenario: Invalid details
-- **WHEN** the visitor submits a missing or too long name, an invalid email, a username outside the format rules, or a password that is too short or missing a digit or a symbol
+- **WHEN** the visitor submits a missing or too long name, an invalid email, a username outside the format rules, or a password that is too short, contains a space, or is missing a digit or a symbol
 - **THEN** each field shows how to fix it and no account is requested
 
 #### Scenario: Email already in use

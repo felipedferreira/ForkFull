@@ -21,7 +21,8 @@ The API SHALL create an account when `POST /api/accounts` receives a valid `emai
 
 ### Requirement: Email rules
 The API SHALL ignore spaces around an email and store it in lowercase. It SHALL refuse an email that is
-missing, does not look like `name@domain.tld`, is longer than 256 characters or contains control characters.
+missing, does not look like `name@domain.tld`, is longer than 256 characters before or after Unicode
+normalization, or contains control characters.
 
 #### Scenario: Spaces and capitals
 - **WHEN** a registration has the email ` Cook@Example.com `
@@ -33,6 +34,10 @@ missing, does not look like `name@domain.tld`, is longer than 256 characters or 
 
 #### Scenario: Email too long
 - **WHEN** the email has 257 characters
+- **THEN** the answer is `400` with an error for `email`
+
+#### Scenario: Email too long once normalized
+- **WHEN** the email has 212 characters and Unicode normalization makes it longer than 256
 - **THEN** the answer is `400` with an error for `email`
 
 ### Requirement: Username rules
@@ -69,6 +74,10 @@ The API SHALL refuse a password that breaks the account password rules, and SHAL
 #### Scenario: Several rules broken
 - **WHEN** the password is `abc`
 - **THEN** the answer is `400`, and the errors for `password` say that it is too short, has no digit and has no symbol
+
+#### Scenario: Space instead of a symbol
+- **WHEN** the password is `correct horse battery 9`
+- **THEN** the answer is `400`, and the errors for `password` say that it contains a space and has no symbol
 
 ### Requirement: All problems at once
 The API SHALL report every invalid field in one answer, and SHALL NOT create an account when any field is

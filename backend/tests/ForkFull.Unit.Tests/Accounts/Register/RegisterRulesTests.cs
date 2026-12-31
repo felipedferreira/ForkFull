@@ -39,6 +39,16 @@ public class RegisterRulesTests
         Assert.NotNull(RegisterRules.EmailProblem(new string('a', 257 - domain.Length) + domain));
     }
 
+    // Identity stores a Unicode-normalized copy too. U+0958 becomes two characters there.
+    [Fact]
+    public void Emails_that_grow_past_256_characters_when_normalized_are_refused()
+    {
+        const string domain = "@example.com";
+
+        Assert.Null(RegisterRules.EmailProblem(new string('\u0958', 122) + domain));
+        Assert.Equal("Use 256 characters or fewer.", RegisterRules.EmailProblem(new string('\u0958', 123) + domain));
+    }
+
     [Theory]
     [InlineData("abc")]
     [InlineData("abcdefghij0123456789")]

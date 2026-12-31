@@ -6,7 +6,7 @@ namespace ForkFull.Web.Features.Accounts.Register;
 // Password rules are in the Accounts module.
 internal static partial class RegisterRules
 {
-    // The size of the database column.
+    // The size of the database columns.
     private const int MaxEmailLength = 256;
 
     private const int MinUsernameLength = 3;
@@ -18,7 +18,8 @@ internal static partial class RegisterRules
     // Expects a normalized email. Returns what is wrong, or null when it is acceptable.
     public static string? EmailProblem(string email)
     {
-        if (email.Length > MaxEmailLength)
+        // Identity also stores a Unicode-normalized copy, which can be longer.
+        if (email.Length > MaxEmailLength || email.Normalize().Length > MaxEmailLength)
         {
             return $"Use {MaxEmailLength} characters or fewer.";
         }

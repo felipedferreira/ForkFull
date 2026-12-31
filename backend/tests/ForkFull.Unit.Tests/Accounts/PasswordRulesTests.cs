@@ -30,6 +30,17 @@ public class PasswordRulesTests
     public async Task A_password_with_whitespace_is_refused(string password) =>
         Assert.Contains("PasswordContainsWhitespace", await ErrorCodes(password));
 
+    // Identity counts a space as a symbol, so its own rule does not report these.
+    [Theory]
+    [InlineData("zqkvmw 7")]
+    [InlineData("correct horse battery 9")]
+    public async Task A_space_does_not_hide_a_missing_symbol(string password) =>
+        Assert.Equal(["PasswordContainsWhitespace", "PasswordRequiresNonAlphanumeric"], (await ErrorCodes(password)).Order());
+
+    [Fact]
+    public async Task A_password_with_a_space_and_a_symbol_breaks_one_rule() =>
+        Assert.Equal(["PasswordContainsWhitespace"], await ErrorCodes("zqkvmw 7!"));
+
     [Fact]
     public async Task The_account_store_reports_every_broken_rule()
     {

@@ -63,6 +63,15 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
     }
 
     [Fact]
+    public async Task An_email_too_long_for_the_database_once_normalized_is_refused()
+    {
+        var response = await Register(new string('\u0958', 200) + "@example.com", "long.email");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(1, (await Problem(response)).GetProperty("errors").GetProperty("email").GetArrayLength());
+    }
+
+    [Fact]
     public async Task Missing_fields_are_reported()
     {
         var response = await _api.CreateClient().PostAsJsonAsync("/api/accounts", new { });
