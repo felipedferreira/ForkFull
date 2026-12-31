@@ -34,7 +34,7 @@ An arrow from A to B means A has a project reference to B. To keep it readable, 
 
 ```mermaid
 flowchart TB
-    AppHost[ForkFull.AppHost] --> Web[ForkFull.Web]
+    AppHost[ForkFull.AppHost] -. launches by path .-> Web[ForkFull.Web]
 
     subgraph Modules
         Accounts
@@ -80,7 +80,8 @@ Update this diagram when you add a project or change a reference.
 
 ## Project references
 
-- `AppHost` (the local Aspire orchestrator, run from Rider or `dotnet run`) references `Web`.
+- `AppHost` (the local Aspire orchestrator, run from Rider or `dotnet run`) has no project reference to
+  `Web`: it launches it by file path.
 - `Web` references the five modules and both adapters.
 - Every module references `SharedKernel`.
 - Each adapter references `ForkFull.Ports`.
