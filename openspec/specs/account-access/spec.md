@@ -218,8 +218,8 @@ spaces, in any alphabet, and SHALL say before they are typed that the name is sh
 
 ### Requirement: Password rules at sign-up
 Sign-up SHALL require a password of at least 8 characters with a digit from `0` to `9` and a symbol.
-A symbol is any character other than `a-z`, `A-Z` and `0-9`. The field SHALL show one problem at a time:
-length first, then what is missing.
+A symbol is any character other than `a-z`, `A-Z`, `0-9` and a space. Sign-up SHALL refuse a password that
+contains a space. The field SHALL show one problem at a time: length first, then spaces, then what is missing.
 
 #### Scenario: Rules shown before typing
 - **WHEN** the visitor opens the sign-up page
@@ -228,6 +228,10 @@ length first, then what is missing.
 #### Scenario: Too short
 - **WHEN** the visitor submits the password `zqkv7m!`
 - **THEN** the field says "Use at least 8 characters." and no account is requested
+
+#### Scenario: Space
+- **WHEN** the visitor submits the password `zqkvmw 7!`
+- **THEN** the field says "Use no spaces." and no account is requested
 
 #### Scenario: No digit
 - **WHEN** the visitor submits the password `zqkvmwp!`
@@ -248,3 +252,12 @@ length first, then what is missing.
 #### Scenario: Message changes are announced
 - **WHEN** the visitor has tried to submit and the password message changes while they type
 - **THEN** the new message is announced to screen readers once
+
+### Requirement: No spaces removed from usernames
+The sign-up page SHALL NOT remove spaces from a username. A username with a space SHALL be refused with the
+format message, like any other username outside the format rules.
+
+#### Scenario: Space typed in the username
+- **WHEN** the visitor submits the username `Ana Ribeiro`
+- **THEN** the username field says "Use lowercase letters, numbers, dots, dashes and underscores only." and no
+  account is requested

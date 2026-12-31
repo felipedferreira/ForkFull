@@ -52,6 +52,17 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
     }
 
     [Fact]
+    public async Task A_password_with_a_space_is_refused_and_nothing_is_saved()
+    {
+        var response = await Register("spaced@example.com", "spaced.cook", "correct horse battery 9");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var messages = (await Problem(response)).GetProperty("errors").GetProperty("password");
+        Assert.Contains("Passwords must not contain spaces.", messages.EnumerateArray().Select(message => message.GetString()));
+        Assert.Null(await Find("spaced@example.com"));
+    }
+
+    [Fact]
     public async Task Missing_fields_are_reported()
     {
         var response = await _api.CreateClient().PostAsJsonAsync("/api/accounts", new { });

@@ -36,6 +36,9 @@ public static class AccountsModule
         services.AddIdentityCore<AccountUser>(ConfigureIdentity)
             .AddEntityFrameworkStores<AccountsDbContext>();
 
+        // Runs next to Identity's own password rules. Identity counts a space as a symbol, so it cannot refuse spaces.
+        services.AddScoped<IPasswordValidator<AccountUser>, NoWhitespacePasswordValidator>();
+
         services.AddScoped<IAccountStore, IdentityAccountStore>();
 
         // OWASP minimum for PBKDF2 with HMAC-SHA512. The Identity default is 100,000.

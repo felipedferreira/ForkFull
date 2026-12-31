@@ -18,9 +18,17 @@ public class PasswordRulesTests
     [InlineData("zqkvmw7!")] // exactly 8 characters, no uppercase letter
     [InlineData("ZQKVMW7!")] // no lowercase letter
     [InlineData("7!7!7!7!")] // few different characters
-    [InlineData("correct horse battery 9")] // a space is a symbol
     public async Task Passwords_that_meet_every_rule_are_accepted(string password) =>
         Assert.Empty(await ErrorCodes(password));
+
+    // A space is not a symbol, and no whitespace is allowed at all.
+    [Theory]
+    [InlineData("correct horse battery 9")] // spaces between words
+    [InlineData("zqkvmw7! ")] // a trailing space
+    [InlineData("zqkvmw 7")] // a space is the only symbol
+    [InlineData("zqkvmw\t7!")] // a tab
+    public async Task A_password_with_whitespace_is_refused(string password) =>
+        Assert.Contains("PasswordContainsWhitespace", await ErrorCodes(password));
 
     [Fact]
     public async Task The_account_store_reports_every_broken_rule()

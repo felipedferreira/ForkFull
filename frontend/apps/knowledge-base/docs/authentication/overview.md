@@ -57,8 +57,8 @@ registered. It does not take names yet.
 |---|---|
 | First name, last name | Required. 1 to 50 characters after removing control and format characters (except tab, U+200C and U+200D), trimming surrounding spaces and NFC normalization, counted in Unicode code points. Any alphabet and punctuation; capitalization is kept as typed |
 | Email | Looks like `name@domain.tld`; trimmed and lowercased at sign-up and recovery |
-| Password | At least 8 characters, with a digit and a symbol. A symbol is anything other than `a-z`, `A-Z` and `0-9`, including a space |
-| Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number. Not on the reserved list |
+| Password | At least 8 characters, with a digit and a symbol. A symbol is anything other than `a-z`, `A-Z`, `0-9` and a space. No spaces at all |
+| Username | 3 to 20 characters: lowercase letters, numbers, `.`, `_`, `-`; starts and ends with a letter or number. No spaces. Not on the reserved list |
 
 The full name is public: it is shown on the cook's page, and sign-up says so above the name fields. Email is never shown. The app welcomes a cook by first name, and their avatar shows the first letter of each name.
 

@@ -9,7 +9,7 @@ namespace ForkFull.Integration.Tests.Accounts;
 // The tests share one database, so each uses its own email and username.
 public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixture<AccountStoreFixture>, IAsyncLifetime
 {
-    private const string Password = "correct horse battery 9";
+    private const string Password = "correct-horse-battery-9";
 
     private readonly AsyncServiceScope _scope = fixture.Services.CreateAsyncScope();
 
