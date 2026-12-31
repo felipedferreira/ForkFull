@@ -37,7 +37,7 @@ In `backend/src/ForkFull.Web/Features/Accounts/Register/` unless noted.
 ## 4. Final check
 
 - [x] 4.1 Run everything together. Verify: `dotnet build backend/ForkFull.slnx` adds no warnings, and `dotnet test backend/ForkFull.slnx` and, from `frontend/`, `bun run check` pass
-- [ ] 4.2 Start the AppHost and use https://localhost:4611/scalar to register an account, register it again, and send a bad password with a reserved username. Verify: `201`, `409` and `400` naming both fields; the browser sends requests only to the API; the saved row holds a password hash
+- [x] 4.2 Start the AppHost and use https://localhost:4611/scalar to register an account, register it again, and send a bad password with a reserved username. Verify: `201`, `409` and `400` naming both fields; the browser sends requests only to the API; the saved row holds a password hash
 - [x] 4.3 Stop the AppHost and run `docker compose up -d --build`. Verify: the images build and `/scalar` opens
 
 ## Workflow follow-up
