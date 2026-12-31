@@ -3,21 +3,21 @@
 ## Purpose
 
 Defines how a developer finds out what the ForkFull API offers and tries it from a browser, and keeps those
-pages out of production.
+pages out of production unless they are turned on.
 
 ## ADDED Requirements
 
 ### Requirement: API description
-In Development, the API SHALL serve an OpenAPI document at `/openapi/v1.json` that covers every endpoint, with
-its request and each answer it can give.
+Where the documentation is served, the API SHALL have an OpenAPI document at `/openapi/v1.json` that covers every
+endpoint, with its request and each answer it can give.
 
 #### Scenario: Registration described
 - **WHEN** a developer opens `/openapi/v1.json` in Development
 - **THEN** it lists `POST /api/accounts` with its request fields and its `201`, `400` and `409` answers
 
 ### Requirement: Interactive API page
-In Development, the API SHALL serve a page at `/scalar` where a developer can read about each endpoint and send
-requests to it.
+Where the documentation is served, the API SHALL have a page at `/scalar` where a developer can read about each
+endpoint and send requests to it.
 
 #### Scenario: Try registration
 - **WHEN** a developer opens `/scalar` in Development and sends a valid registration

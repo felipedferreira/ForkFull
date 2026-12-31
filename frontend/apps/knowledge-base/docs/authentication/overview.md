@@ -9,7 +9,7 @@ has been settled and what is still open.
 
 ## Status
 
-As of December 30, 2026, the API can register an account, but the screens are not connected to it. The confirm-email and reset-password screens are
+As of December 31, 2026, the API can register an account, but the screens are not connected to it. The confirm-email and reset-password screens are
 designed but not built.
 
 | Part | State |
@@ -19,7 +19,7 @@ designed but not built.
 | Account store in PostgreSQL, password rules, lockout settings | Built |
 | Accounts API: register | Built |
 | Accounts API: username check, profile, sign-in, recovery | Not started |
-| Sessions and tokens | Not designed |
+| Sessions and tokens | [Tokens decided](decisions.md#sign-in-and-recovery), not built |
 | Email verification and recovery email | Not started |
 
 Every account action reports "not connected", so no screen pretends that something worked.
@@ -137,7 +137,7 @@ creating the account is what finally decides.
 | [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Build step 3: sign-in and sign-out |
 | [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Build step 4: email verification and password recovery |
 | [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Build step 5: connect the screens to the API |
-| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server (parked) |
+| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server |
 | [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA |
 | [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Login page UI shell (closed) |
 | [#8](https://github.com/felipedferreira/ForkFull/issues/8) | Email verification (closed, now part of #4) |

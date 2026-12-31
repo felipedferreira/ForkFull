@@ -14,7 +14,8 @@ of [issue 2](https://github.com/felipedferreira/ForkFull/issues/2) and follows
   including reserved usernames.
 - A refused registration says why: every invalid field at once, or whether the email or username is taken.
 - All API errors have one format.
-- In Development, the API describes itself and has an interactive page (Scalar) at `/scalar`.
+- In Development, the API describes itself and has an interactive page (Scalar) at `/scalar`. The setting
+  `Documentation:Enabled` turns both on or off in any environment.
 - The backend gets its pattern for features: a vertical slice in `ForkFull.Web` with a thin endpoint, and a
   handler that holds the logic and calls the adapters it needs. Mediator connects the two.
 

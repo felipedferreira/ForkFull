@@ -81,8 +81,9 @@ one log line could reveal a password.
 
 ### OpenAPI, Scalar and errors
 
-- `Microsoft.AspNetCore.OpenApi` 10.0.16 (the .NET 10 line) and `Scalar.AspNetCore` 3.6.0, mapped only in Development.
-  Docker Compose runs as Development, so it serves them too.
+- `Microsoft.AspNetCore.OpenApi` 10.0.16 (the .NET 10 line) and `Scalar.AspNetCore` 3.6.0, mapped in
+  Development only, unless `Documentation:Enabled` is set: `true` maps them in any environment and `false` in none.
+  Docker Compose sets it to `true`.
 - Scalar's features that use an outside service, such as a request proxy or AI assistant, are turned off.
 - `AddProblemDetails`, `UseExceptionHandler` and `UseStatusCodePages` give every error one format.
   `RouteHandlerOptions.ThrowOnBadRequest = false` makes malformed JSON a `400` in Development too.

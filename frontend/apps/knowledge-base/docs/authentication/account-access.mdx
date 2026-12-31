@@ -8,7 +8,7 @@ hide_table_of_contents: true
 import BuildOrder from '@site/src/components/BuildOrder';
 
 The order for the [Authentication milestone](https://github.com/felipedferreira/ForkFull/milestone/1),
-as of December 30, 2026. The issues call these slices 1 to 5. The phases and waves are a grouping of
+as of December 31, 2026. The issues call these slices 1 to 5. The phases and waves are a grouping of
 their "Build order" notes, not labels on GitHub. See the
 [authentication overview](overview.md) for what exists today.
 
@@ -45,8 +45,9 @@ The register endpoint is built, with email, username and password. Names wait fo
 
 Two slices that can be built at the same time.
 
-- **Sign in and out:** cookie sessions, "Keep me logged in", one generic error for wrong
-  credentials, lockout and rate limiting.
+- **Sign in and out:** "Keep me logged in", one generic error for wrong credentials, lockout and rate
+  limiting. Whether this starts with cookie sessions or waits for the token server is
+  [open](decisions.md#open).
 - **Email:** email sending, address verification, and recovery of a forgotten username or password.
   The screen for setting a new password is not part of this slice.
 
@@ -72,7 +73,7 @@ Slices 3 and 4 do not block each other. Each screen in slice 5 can land as its e
 
 | Issue | What it is | When |
 |---|---|---|
-| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server | Parked until a mobile app or third-party client needs tokens |
+| [#5](https://github.com/felipedferreira/ForkFull/issues/5) | Token server, for our own app and outside apps | Decided, but its place in the order is open |
 | [#6](https://github.com/felipedferreira/ForkFull/issues/6) | Social login and MFA | Later |
 
 ## Open before starting

@@ -8,7 +8,7 @@ its migrations. `Accounts` is the only module with a database so far, so the exa
 
 **The app does not apply migrations when it starts.** Locally, the AppHost runs `dotnet ef database update`
 for the `Accounts` module before the API starts, so pending migrations are applied each time the AppHost
-starts. Everywhere else, apply them yourself with `dotnet ef database update`. How to run them in
+starts. `docker compose up -d --build` does the same with a container that runs before the API. Everywhere else, apply them yourself with `dotnet ef database update`. How to run them in
 production is not decided yet.
 
 ## Once per clone
