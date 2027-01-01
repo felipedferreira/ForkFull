@@ -9,6 +9,7 @@ export const EMAIL_PROBLEM = 'Enter an email like name@example.com.'
 
 export const MAX_NAME_LENGTH = 50
 
+// The API applies the same name rules, in RegisterRules.cs. Change both together.
 // Control and format characters, such as zero-width spaces and direction overrides. The tab and the
 // two joiners (U+200C, U+200D) stay: some scripts need the joiners.
 const HIDDEN_IN_NAMES = /(?![\t\u200C\u200D])[\p{Cc}\p{Cf}]/gu

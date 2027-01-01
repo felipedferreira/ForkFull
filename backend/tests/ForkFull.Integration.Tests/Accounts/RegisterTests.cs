@@ -24,7 +24,7 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
     [Fact]
     public async Task A_valid_registration_saves_the_account()
     {
-        var response = await Register(" New@Example.com ", "new.cook");
+        var response = await Register(" New@Example.com ", "new.cook", firstName: " Ana ", lastName: "Ribeiro");
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.False(response.Headers.Contains("Set-Cookie"));
@@ -35,16 +35,20 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
         var saved = await Find("new@example.com");
         Assert.Equal(body.GetProperty("id").GetGuid(), saved?.Id);
         Assert.Equal("new@example.com", saved?.Email);
+        Assert.Equal("Ana", saved?.FirstName);
+        Assert.Equal("Ribeiro", saved?.LastName);
         Assert.DoesNotContain(Password, saved?.PasswordHash);
     }
 
     [Fact]
     public async Task Every_invalid_field_is_reported_and_nothing_is_saved()
     {
-        var response = await Register("invalid@example", "admin", "abc");
+        var response = await Register("invalid@example", "admin", "abc", firstName: " ", lastName: new string('a', 51));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = (await Problem(response)).GetProperty("errors");
+        Assert.Equal("Enter your first name.", errors.GetProperty("firstName")[0].GetString());
+        Assert.Equal("Use 50 characters or fewer.", errors.GetProperty("lastName")[0].GetString());
         Assert.Equal(1, errors.GetProperty("email").GetArrayLength());
         Assert.Equal(1, errors.GetProperty("username").GetArrayLength());
         Assert.Equal(3, errors.GetProperty("password").GetArrayLength());
@@ -71,6 +75,18 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
         Assert.Equal(1, (await Problem(response)).GetProperty("errors").GetProperty("email").GetArrayLength());
     }
 
+    // Each of these is one character for the cook and for PostgreSQL, and two in a C# string.
+    [Fact]
+    public async Task A_name_of_50_characters_in_any_alphabet_is_saved()
+    {
+        var name = string.Concat(Enumerable.Repeat("\U00020BB7", 50));
+
+        var response = await Register("long-name@example.com", "long-name", firstName: name, lastName: name);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(name, (await Find("long-name@example.com"))?.FirstName);
+    }
+
     [Fact]
     public async Task Missing_fields_are_reported()
     {
@@ -78,7 +94,7 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = (await Problem(response)).GetProperty("errors");
-        Assert.Equal(["email", "password", "username"], errors.EnumerateObject().Select(error => error.Name).Order());
+        Assert.Equal(["email", "firstName", "lastName", "password", "username"], errors.EnumerateObject().Select(error => error.Name).Order());
     }
 
     [Theory]
@@ -146,7 +162,7 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
         await using var api = new ApiFactory(ApiFactory.NoDatabase);
 
         var response = await api.CreateClient().PostAsJsonAsync(
-            "/api/accounts", new { email = "cook@example.com", username = "cook.one", password = Password });
+            "/api/accounts", new { firstName = "Ana", lastName = "Ribeiro", email = "cook@example.com", username = "cook.one", password = Password });
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         await Problem(response);
@@ -156,7 +172,7 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
     }
 
     [Fact]
-    public async Task The_email_and_password_are_never_logged_and_the_password_is_never_returned()
+    public async Task The_names_email_and_password_are_never_logged_and_the_password_is_never_returned()
     {
         var logs = new LogCapture();
         await using var api = _api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
@@ -165,13 +181,13 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
 
         var answers = new List<HttpResponseMessage>
         {
-            await Register("private@example.com", "private", secret, api.CreateClient()),
-            await Register("private@example.com", "private-2", secret, api.CreateClient()),
-            await Register("private@example.com", "admin", "private-password", api.CreateClient()),
+            await Register("private@example.com", "private", secret, api.CreateClient(), "PrivateFirst", "PrivateLast"),
+            await Register("private@example.com", "private-2", secret, api.CreateClient(), "PrivateFirst", "PrivateLast"),
+            await Register("private@example.com", "admin", "private-password", api.CreateClient(), "PrivateFirst", "PrivateLast"),
         };
         // Refused by the database, which logs an error.
         answers.AddRange(await Task.WhenAll(Enumerable.Range(0, 4).Select(number =>
-            Register("private-race@example.com", $"private-race-{number}", secret, api.CreateClient()))));
+            Register("private-race@example.com", $"private-race-{number}", secret, api.CreateClient(), "PrivateFirst", "PrivateLast"))));
 
         Assert.Equal(
             [HttpStatusCode.Created, HttpStatusCode.Conflict, HttpStatusCode.BadRequest],
@@ -183,6 +199,8 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
 
         Assert.Contains("registered.", logs.Text);
         Assert.DoesNotContain("private-password", logs.Text);
+        Assert.DoesNotContain("PrivateFirst", logs.Text);
+        Assert.DoesNotContain("PrivateLast", logs.Text);
         Assert.DoesNotContain("@example.com", logs.Text, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -198,12 +216,13 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
         var schema = register.GetProperty("requestBody").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var name = schema.GetProperty("$ref").GetString()!.Split('/')[^1];
         var fields = document.GetProperty("components").GetProperty("schemas").GetProperty(name).GetProperty("required");
-        Assert.Equal(["email", "password", "username"], fields.EnumerateArray().Select(field => field.GetString()).Order());
+        Assert.Equal(["email", "firstName", "lastName", "password", "username"], fields.EnumerateArray().Select(field => field.GetString()).Order());
     }
 
     private Task<HttpResponseMessage> Register(
-        string email, string username, string password = Password, HttpClient? client = null) =>
-        (client ?? _api.CreateClient()).PostAsJsonAsync("/api/accounts", new { email, username, password });
+        string email, string username, string password = Password, HttpClient? client = null,
+        string firstName = "Ana", string lastName = "Ribeiro") =>
+        (client ?? _api.CreateClient()).PostAsJsonAsync("/api/accounts", new { firstName, lastName, email, username, password });
 
     private async Task<AccountUser?> Find(string email)
     {

@@ -19,8 +19,8 @@ that protect it. Features, such as registering, are [slices in `Web`](#features)
 
 | Module | Responsibility | Has Contracts |
 |---|---|---|
-| Accounts | Accounts, passwords and lockout, for sign-up and login | Yes |
-| Profiles | A cook's public page: name, bio, photo | Yes |
+| Accounts | Accounts, cooks' first and last names, passwords and lockout, for sign-up and login | Yes |
+| Profiles | Optional details for a cook's public page: cuisines, bio, photo | Yes |
 | Recipes | Recipes, ingredients and each cook's categories | Yes |
 | Follows | Who follows whom | Yes |
 | Feed | New recipes from followed cooks; stores nothing | No |
@@ -115,7 +115,7 @@ Update this diagram when you add a project or change a reference.
 - Each adapter references `ForkFull.Ports`.
 - A module references `ForkFull.Ports` only when it needs a port. None do yet.
 - `Accounts`, `Profiles`, `Recipes` and `Follows` reference their own `Contracts`.
-- `Feed` references the `Contracts` of `Profiles`, `Recipes` and `Follows`.
+- `Feed` references the `Contracts` of `Profiles`, `Recipes` and `Follows`. It will also need `Accounts.Contracts`, for names.
 
 ## Ports and adapters
 
@@ -134,8 +134,8 @@ Add ports for things outside the application, not for every class.
 
 ## Feed
 
-Feed asks Follows who the user follows, asks Recipes for their newest recipes and asks
-Profiles for names and photos. It reads on request; there are no events or stored feed entries.
+Feed asks Follows who the user follows, asks Recipes for their newest recipes, asks
+Accounts for names and asks Profiles for photos. It reads on request; there are no events or stored feed entries.
 
 ## Tests
 

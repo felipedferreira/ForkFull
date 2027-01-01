@@ -50,8 +50,8 @@ flowchart LR
 
 ## Rules the screens enforce
 
-These run in the browser. The API enforces the same rules for email, username and password when an account is
-registered. It does not take names yet.
+These run in the browser. The API enforces the same rules when an account is
+registered.
 
 | Field | Rule |
 |---|---|
@@ -62,7 +62,7 @@ registered. It does not take names yet.
 
 The full name is public: it is shown on the cook's page, and sign-up says so above the name fields. Email is never shown. The app welcomes a cook by first name, and their avatar shows the first letter of each name.
 
-The API should count name length the same way as the screens. C# `string.Length` counts UTF-16 units, which gives a larger number for some characters.
+The API and the database count name length the same way as the screens. C# `string.Length` does not: it counts UTF-16 units, which gives a larger number for some characters.
 
 The reserved list holds app addresses and official-sounding names. It is in `auth/reservedHandles.ts` and, for the
 API, in `ReservedUsernames.cs`; a test checks that they match. Add every new top-level address to both.
@@ -93,7 +93,7 @@ interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. Registering is 
 
 ## The register endpoint
 
-`POST /api/accounts` takes `email`, `username` and `password`.
+`POST /api/accounts` takes `firstName`, `lastName`, `email`, `username` and `password`.
 
 | Result | Answer |
 |---|---|

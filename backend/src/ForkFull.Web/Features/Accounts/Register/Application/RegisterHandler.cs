@@ -8,17 +8,20 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
 {
     public async ValueTask<RegisterResult> Handle(RegisterCommand command, CancellationToken cancellationToken)
     {
+        var firstName = RegisterRules.NormalizeName(command.FirstName);
+        var lastName = RegisterRules.NormalizeName(command.LastName);
         var email = RegisterRules.NormalizeEmail(command.Email);
         var username = command.Username ?? "";
         var password = command.Password ?? "";
 
-        var errors = await FindErrors(email, username, password);
+        var errors = await FindErrors(firstName, lastName, email, username, password);
         if (errors.Count > 0)
         {
             return new RegisterResult.Invalid(errors);
         }
 
-        switch (await accounts.CreateAsync(email, username, password))
+        switch (await accounts.CreateAsync(
+            firstName: firstName, lastName: lastName, email: email, username: username, password: password))
         {
             case CreateAccountResult.Created created:
                 LogRegistered(created.Id);
@@ -33,9 +36,20 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
     }
 
     // Every problem at once, so the user can fix them in one go.
-    private async Task<Dictionary<string, string[]>> FindErrors(string email, string username, string password)
+    private async Task<Dictionary<string, string[]>> FindErrors(
+        string firstName, string lastName, string email, string username, string password)
     {
         var errors = new Dictionary<string, string[]>();
+
+        if (RegisterRules.NameProblem(firstName, "first name") is { } firstNameProblem)
+        {
+            errors["firstName"] = [firstNameProblem];
+        }
+
+        if (RegisterRules.NameProblem(lastName, "last name") is { } lastNameProblem)
+        {
+            errors["lastName"] = [lastNameProblem];
+        }
 
         if (RegisterRules.EmailProblem(email) is { } emailProblem)
         {
@@ -56,7 +70,7 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
         return errors;
     }
 
-    // The id only. Never log the email or password.
+    // The id only. Never log the names, email or password.
     [LoggerMessage(LogLevel.Information, "Account {AccountId} registered.")]
     private partial void LogRegistered(Guid accountId);
 }

@@ -19,9 +19,10 @@ internal sealed class IdentityAccountStore(UserManager<AccountUser> users) : IAc
         return problems;
     }
 
-    public async Task<CreateAccountResult> CreateAsync(string email, string username, string password)
+    public async Task<CreateAccountResult> CreateAsync(
+        string firstName, string lastName, string email, string username, string password)
     {
-        var user = new AccountUser { Email = email, UserName = username };
+        var user = new AccountUser { FirstName = firstName, LastName = lastName, Email = email, UserName = username };
 
         IdentityResult result;
         try
