@@ -1,5 +1,5 @@
 .frame {
-  height: clamp(18rem, 42vw, 36rem);
+  height: clamp(22rem, 52vw, 45rem);
   margin-bottom: var(--ifm-spacing-vertical);
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: var(--ifm-global-radius);
