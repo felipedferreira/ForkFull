@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ForkFull.Integration.Tests.Accounts;
 
 // The tests share one database, so each uses its own email and username.
-public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixture<AccountStoreFixture>, IAsyncLifetime
+public sealed class AccountStoreTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>, IAsyncLifetime
 {
     private const string Password = "correct-horse-battery-9";
 
@@ -50,21 +50,6 @@ public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixtu
         var saved = await Users.FindByEmailAsync("saved@example.com");
         Assert.NotNull(saved?.PasswordHash);
         Assert.DoesNotContain(Password, saved.PasswordHash);
-    }
-
-    [Theory]
-    [InlineData(null, "Ribeiro", "FirstName")]
-    [InlineData("Ana", null, "LastName")]
-    public async Task An_account_without_a_name_is_refused(string? firstName, string? lastName, string missing)
-    {
-        var user = Normalized($"no-{missing}@example.com", $"no-{missing}");
-        user.FirstName = firstName!;
-        user.LastName = lastName!;
-        Database.Users.Add(user);
-
-        var error = await Assert.ThrowsAsync<DbUpdateException>(() => Database.SaveChangesAsync());
-
-        Assert.Contains(missing, $"{error.Message} {error.InnerException?.Message}");
     }
 
     [Fact]
@@ -125,8 +110,7 @@ public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixtu
         Assert.InRange(left!.Value, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(5));
     }
 
-    private static AccountUser User(string email, string username) =>
-        new() { FirstName = "Ana", LastName = "Ribeiro", Email = email, UserName = username };
+    private static AccountUser User(string email, string username) => new() { Email = email, UserName = username };
 
     private static AccountUser Normalized(string email, string username)
     {

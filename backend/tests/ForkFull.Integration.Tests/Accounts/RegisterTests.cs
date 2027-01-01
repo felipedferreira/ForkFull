@@ -3,15 +3,19 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using ForkFull.Accounts;
+using ForkFull.Profiles;
+using ForkFull.Profiles.Contracts;
+using ForkFull.Profiles.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace ForkFull.Integration.Tests.Accounts;
 
 // The tests share one database, so each uses its own email and username.
-public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<AccountStoreFixture>, IAsyncLifetime
+public sealed class RegisterTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>, IAsyncLifetime
 {
     private const string Password = "zqkvmw7!";
 
@@ -22,7 +26,7 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
     public async Task DisposeAsync() => await _api.DisposeAsync();
 
     [Fact]
-    public async Task A_valid_registration_saves_the_account()
+    public async Task A_valid_registration_saves_the_account_and_its_profile()
     {
         var response = await Register(" New@Example.com ", "new.cook", firstName: " Ana ", lastName: "Ribeiro");
 
@@ -35,9 +39,11 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
         var saved = await Find("new@example.com");
         Assert.Equal(body.GetProperty("id").GetGuid(), saved?.Id);
         Assert.Equal("new@example.com", saved?.Email);
-        Assert.Equal("Ana", saved?.FirstName);
-        Assert.Equal("Ribeiro", saved?.LastName);
         Assert.DoesNotContain(Password, saved?.PasswordHash);
+
+        var profile = await FindProfile("new@example.com");
+        Assert.Equal("Ana", profile?.FirstName);
+        Assert.Equal("Ribeiro", profile?.LastName);
     }
 
     [Fact]
@@ -84,7 +90,7 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
         var response = await Register("long-name@example.com", "long-name", firstName: name, lastName: name);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(name, (await Find("long-name@example.com"))?.FirstName);
+        Assert.Equal(name, (await FindProfile("long-name@example.com"))?.FirstName);
     }
 
     [Fact]
@@ -154,6 +160,24 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
             Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
             await AssertTaken(code, Assert.Single(responses, response => response.StatusCode != HttpStatusCode.Created));
         }
+    }
+
+    // The account is already written when the profile fails, so only a shared transaction takes it back.
+    [Fact]
+    public async Task An_account_is_not_kept_when_its_profile_cannot_be_saved()
+    {
+        var failing = new FailingProfileStore();
+        await using var api = _api.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Replace(ServiceDescriptor.Scoped<IProfileStore>(_ => failing))));
+
+        var response = await Register("no-profile@example.com", "no-profile", client: api.CreateClient());
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.NotEqual(Guid.Empty, failing.AccountId);
+        Assert.Null(await Find("no-profile@example.com"));
+
+        // The email and username are free, so the cook can try again.
+        Assert.Equal(HttpStatusCode.Created, (await Register("no-profile@example.com", "no-profile")).StatusCode);
     }
 
     [Fact]
@@ -228,6 +252,24 @@ public sealed class RegisterTests(AccountStoreFixture fixture) : IClassFixture<A
     {
         await using var scope = fixture.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<UserManager<AccountUser>>().FindByEmailAsync(email);
+    }
+
+    private async Task<Profile?> FindProfile(string email)
+    {
+        var account = await Find(email);
+        await using var scope = fixture.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<ProfilesDbContext>().Profiles.FindAsync(account?.Id);
+    }
+
+    private sealed class FailingProfileStore : IProfileStore
+    {
+        public Guid AccountId { get; private set; }
+
+        public Task CreateAsync(Guid accountId, string firstName, string lastName)
+        {
+            AccountId = accountId;
+            throw new InvalidOperationException("The profile could not be saved.");
+        }
     }
 
     private static async Task AssertTaken(string code, HttpResponseMessage response)

@@ -7,7 +7,5 @@ public interface IAccountStore
     Task<IReadOnlyList<string>> CheckPasswordAsync(string password);
 
     // Check the input first: this throws on anything invalid other than a taken email or username.
-    // Name the arguments when calling: five strings in a row are easy to swap.
-    Task<CreateAccountResult> CreateAsync(
-        string firstName, string lastName, string email, string username, string password);
+    Task<CreateAccountResult> CreateAsync(string email, string username, string password);
 }

@@ -4,10 +4,11 @@ sidebar_position: 5
 ---
 
 How to change the database with Entity Framework (EF) Core migrations. Each module owns its tables and
-its migrations. `Accounts` is the only module with a database so far, so the examples use it.
+its migrations. `Accounts` and `Profiles` have a database so far. The examples use `Accounts`; for another module, change
+the folder and the `DbContext` name.
 
 **The app does not apply migrations when it starts.** Locally, the AppHost runs `dotnet ef database update`
-for the `Accounts` module before the API starts, so pending migrations are applied each time the AppHost
+for each module before the API starts, so pending migrations are applied each time the AppHost
 starts. `docker compose up -d --build` does the same with a container that runs before the API. Everywhere else, apply them yourself with `dotnet ef database update`. How to run them in
 production is not decided yet.
 
@@ -37,7 +38,7 @@ cd backend/src/Modules/Accounts/ForkFull.Accounts
 2. Create the migration, named after what it does:
 
    ```bash
-   dotnet ef migrations add AddSomething --startup-project ../../../ForkFull.Web
+   dotnet ef migrations add AddSomething --startup-project ../../../ForkFull.Web --context AccountsDbContext
    ```
 
 3. In the new `Persistence/Migrations/<timestamp>_AddSomething.cs`, change `public partial class` to
@@ -47,7 +48,7 @@ cd backend/src/Modules/Accounts/ForkFull.Accounts
 5. Apply the migration to the local database:
 
    ```bash
-   dotnet ef database update --startup-project ../../../ForkFull.Web
+   dotnet ef database update --startup-project ../../../ForkFull.Web --context AccountsDbContext
    ```
 
 6. Run the integration tests from the repository root. They apply every migration to a new database:
@@ -61,7 +62,7 @@ Commit all the files in `Persistence/Migrations/` that changed, including the `.
 
 ## Other commands
 
-Each one also needs `--startup-project ../../../ForkFull.Web`.
+Each one also needs `--startup-project ../../../ForkFull.Web --context AccountsDbContext`.
 
 | To | Command |
 |---|---|
@@ -87,6 +88,7 @@ After `database drop`, run `database update` to create the database again.
 | Message | What to do |
 |---|---|
 | `Unable to retrieve project metadata` | Build the solution once |
+| `More than one DbContext was found` | Add `--context`, such as `--context AccountsDbContext` |
 | `The model for context 'AccountsDbContext' has pending changes` | The code changed without a migration. Add one, then apply it |
 | `An error occurred using the connection to database` | Start the AppHost (`dotnet run --project backend/src/ForkFull.AppHost`). If the database does not exist yet, this is only a notice, and `database update` creates it |
 | `has already been applied to the database` | Go back to the migration before it, then remove it |
@@ -94,5 +96,9 @@ After `database drop`, run `database update` to create the database again.
 ## In another module
 
 The first migration of a module also needs `--output-dir Persistence/Migrations`. Give the module its own
-schema and keep its migrations history there, as `AccountsModule.cs` does. Once two modules have a
-database, name the one you mean with `--context`, such as `--context AccountsDbContext`.
+schema and keep its migrations history there, as `AccountsModule.cs` does. Then add the module to everything that
+applies migrations:
+
+- `backend/src/ForkFull.AppHost/Program.cs`
+- `backend/Dockerfile`, both the bundle and the entry point
+- `backend/tests/ForkFull.Integration.Tests/DatabaseFixture.cs`

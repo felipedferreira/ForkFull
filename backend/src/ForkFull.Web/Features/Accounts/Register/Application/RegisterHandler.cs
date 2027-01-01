@@ -1,9 +1,12 @@
+using System.Transactions;
 using ForkFull.Accounts.Contracts;
+using ForkFull.Profiles.Contracts;
 using Mediator;
 
 namespace ForkFull.Web.Features.Accounts.Register.Application;
 
-internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<RegisterHandler> logger)
+internal sealed partial class RegisterHandler(
+    IAccountStore accounts, IProfileStore profiles, ILogger<RegisterHandler> logger)
     : ICommandHandler<RegisterCommand, RegisterResult>
 {
     public async ValueTask<RegisterResult> Handle(RegisterCommand command, CancellationToken cancellationToken)
@@ -20,8 +23,7 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
             return new RegisterResult.Invalid(errors);
         }
 
-        switch (await accounts.CreateAsync(
-            firstName: firstName, lastName: lastName, email: email, username: username, password: password))
+        switch (await Save(firstName, lastName, email, username, password))
         {
             case CreateAccountResult.Created created:
                 LogRegistered(created.Id);
@@ -33,6 +35,27 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
             case var other:
                 throw new InvalidOperationException($"Unexpected result: {other.GetType().Name}.");
         }
+    }
+
+    // Both or neither: without Complete, such as when the profile fails, the account is undone too.
+    private async Task<CreateAccountResult> Save(
+        string firstName, string lastName, string email, string username, string password)
+    {
+        // Works across modules while they share one database and connection string.
+        using var transaction = new TransactionScope(
+            TransactionScopeOption.Required,
+            // PostgreSQL's usual level. The default here is Serializable.
+            new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
+            TransactionScopeAsyncFlowOption.Enabled);
+
+        var result = await accounts.CreateAsync(email, username, password);
+        if (result is CreateAccountResult.Created created)
+        {
+            await profiles.CreateAsync(created.Id, firstName, lastName);
+            transaction.Complete();
+        }
+
+        return result;
     }
 
     // Every problem at once, so the user can fix them in one go.

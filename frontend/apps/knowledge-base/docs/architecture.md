@@ -6,8 +6,8 @@ sidebar_position: 3
 
 ## Current state
 
-The `Accounts` module is the only one with code: it stores accounts in PostgreSQL with ASP.NET Core
-Identity. The API has one feature, registering an account, with unit and integration tests. The other
+Two modules have code, and both store their data in PostgreSQL: `Accounts`, with ASP.NET Core Identity, and
+`Profiles`, which holds cooks' names. The API has one feature, registering an account, with unit and integration tests. The other
 modules, the ports and the adapters are still empty projects. The frontend has a landing page and
 [authentication screens](authentication/overview.md) that are not connected to the backend, alongside this knowledge base.
 The rest of this document describes how the code is meant to be built.
@@ -19,8 +19,8 @@ that protect it. Features, such as registering, are [slices in `Web`](#features)
 
 | Module | Responsibility | Has Contracts |
 |---|---|---|
-| Accounts | Accounts, cooks' first and last names, passwords and lockout, for sign-up and login | Yes |
-| Profiles | Optional details for a cook's public page: cuisines, bio, photo | Yes |
+| Accounts | Accounts, passwords and lockout, for sign-up and login | Yes |
+| Profiles | A cook's public page: first and last name now; cuisines, bio and photo later | Yes |
 | Recipes | Recipes, ingredients and each cook's categories | Yes |
 | Follows | Who follows whom | Yes |
 | Feed | New recipes from followed cooks; stores nothing | No |
@@ -49,6 +49,8 @@ flowchart LR
 - **The handler** holds the feature's logic and calls the modules and ports it needs.
 - **A module** offers a public interface in its `.Contracts` project, such as `IAccountStore`, and keeps its types and
   database private.
+- **A handler that saves in two modules** puts both saves in one `TransactionScope`, so either both are kept or neither is.
+  `RegisterHandler` does this. It works because the modules share one database and connection string.
 
 [Mediator](https://github.com/martinothamar/Mediator) generates the code that finds the handler, when the project is
 built. Only `Web` references it. Its generated code could not use `internal` handlers in another project.
@@ -115,7 +117,7 @@ Update this diagram when you add a project or change a reference.
 - Each adapter references `ForkFull.Ports`.
 - A module references `ForkFull.Ports` only when it needs a port. None do yet.
 - `Accounts`, `Profiles`, `Recipes` and `Follows` reference their own `Contracts`.
-- `Feed` references the `Contracts` of `Profiles`, `Recipes` and `Follows`. It will also need `Accounts.Contracts`, for names.
+- `Feed` references the `Contracts` of `Profiles`, `Recipes` and `Follows`.
 
 ## Ports and adapters
 
@@ -134,8 +136,8 @@ Add ports for things outside the application, not for every class.
 
 ## Feed
 
-Feed asks Follows who the user follows, asks Recipes for their newest recipes, asks
-Accounts for names and asks Profiles for photos. It reads on request; there are no events or stored feed entries.
+Feed asks Follows who the user follows, asks Recipes for their newest recipes and asks
+Profiles for names and photos. It reads on request; there are no events or stored feed entries.
 
 ## Tests
 

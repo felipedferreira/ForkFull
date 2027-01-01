@@ -13,23 +13,28 @@ var postgres = builder.AddPostgres("postgres", postgresUser, postgresPassword)
     .WithImageTag("18.6")
     .WithDataVolume("forkfull-postgres-data");
 
-// The name "ForkFull" matches the connection string that the Accounts module reads.
+// The name "ForkFull" matches the connection string that the modules read.
 var forkfullDatabase = postgres.AddDatabase("ForkFull", "forkfull");
 
-// Applies pending Accounts migrations before the API starts. The API itself does not apply them.
-var migrateAccounts = builder.AddExecutable("migrate-accounts", "dotnet", builder.AppHostDirectory)
-    .WithArgs(
-        "ef", "database", "update",
-        "--project", "../Modules/Accounts/ForkFull.Accounts",
-        "--startup-project", "../ForkFull.Web",
-        "--context", "AccountsDbContext")
-    .WithReference(forkfullDatabase)
-    .WaitFor(forkfullDatabase);
+// Apply each module's pending migrations before the API starts. The API itself does not apply them.
+var migrateAccounts = AddMigrations("Accounts");
+// One after the other, because each one builds the same projects first.
+var migrateProfiles = AddMigrations("Profiles").WaitForCompletion(migrateAccounts);
 
 builder.AddDotnetProject("forkfull-web", "../ForkFull.Web/ForkFull.Web.csproj")
     .WithReference(forkfullDatabase)
     .WaitFor(forkfullDatabase)
-    .WaitForCompletion(migrateAccounts)
+    .WaitForCompletion(migrateProfiles)
     .WithHttpsEndpoint(port: 4611);
 
 await builder.Build().RunAsync();
+
+IResourceBuilder<ExecutableResource> AddMigrations(string module) =>
+    builder.AddExecutable($"migrate-{module.ToLowerInvariant()}", "dotnet", builder.AppHostDirectory)
+        .WithArgs(
+            "ef", "database", "update",
+            "--project", $"../Modules/{module}/ForkFull.{module}",
+            "--startup-project", "../ForkFull.Web",
+            "--context", $"{module}DbContext")
+        .WithReference(forkfullDatabase)
+        .WaitFor(forkfullDatabase);

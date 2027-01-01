@@ -49,7 +49,7 @@ export const nodes: (IssueNode | LabelNode)[] = [
   issue(9, 16, 280, 'Sign-in screens', 'Closed. PRs #10 and #13. Nothing is connected to a backend yet.', {}, 'done'),
   issue(12, 288, 280, 'Slice 1 · Identity', 'Done. User store, password rules and lockout.', {}, 'done'),
   issue(2, 560, 96, 'Slice 2 · Register', 'Register endpoint built. Next: username check.', {}, 'active'),
-  issue(18, 560, 464, 'Names and cuisines', 'Names are saved with the account. Cuisines wait for sign-in (#3).', {}, 'active'),
+  issue(18, 560, 464, 'Names and cuisines', 'Names are saved in Profiles. Cuisines wait for sign-in (#3).', {}, 'active'),
   issue(3, 832, 96, 'Slice 3 · Sign in and out', 'Log in and out, lockout, rate limits.'),
   issue(4, 832, 280, 'Slice 4 · Email', 'Verification and password recovery.'),
   issue(7, 1104, 280, 'Slice 5 · Wire the UI', 'Real API calls. Each screen can land with its endpoint.'),

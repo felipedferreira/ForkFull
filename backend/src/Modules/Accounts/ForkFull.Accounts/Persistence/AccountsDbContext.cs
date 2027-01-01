@@ -19,10 +19,6 @@ internal sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> opti
             .Ignore(nameof(AccountUser.PhoneNumber))
             .Ignore(nameof(AccountUser.PhoneNumberConfirmed));
 
-        // The sign-up limit. PostgreSQL counts characters the same way as the sign-up rules.
-        builder.Entity<AccountUser>().Property(user => user.FirstName).HasMaxLength(50);
-        builder.Entity<AccountUser>().Property(user => user.LastName).HasMaxLength(50);
-
         // Identity checks for a taken email first, but two registrations at the same moment both pass that check.
         builder.Entity<AccountUser>()
             .HasIndex(user => user.NormalizedEmail)

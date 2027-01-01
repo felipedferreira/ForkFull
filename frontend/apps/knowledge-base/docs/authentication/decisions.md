@@ -63,7 +63,8 @@ Decided December 27, 2026, except where noted.
 |---|---|
 | ASP.NET Core Identity stores and hashes passwords, without its ready-made endpoints | Less security code of our own, and its endpoints would not match the screens |
 | PostgreSQL 18 is the database. The `Accounts` tables live in a schema named `accounts` | Each module owns its data |
-| `Accounts` stores what every cook gives at sign-up: first name, last name, email, username and password. `Profiles` stores only optional details, such as cuisines. Changed December 31, 2026 | There is one copy of the name, saved together with the account. Before this, `Profiles` was going to store it |
+| `Profiles` stores first name, last name and, later, cuisines, in a schema named `profiles`. `Accounts` stores only email, username and password. Confirmed December 31, 2026 | `Accounts` holds only what signs a cook in |
+| A profile's key is its account's ID, with no foreign key between the two tables. Decided December 31, 2026 | An account cannot have two profiles, and modules do not touch each other's tables |
 | An email belongs to one account, whatever its letter case, and the database enforces it too | Two registrations at the same moment would both pass a check in code |
 | 3 failed attempts lock an account for 5 minutes. Both numbers are configuration | They can change without a code change |
 | The API does not apply migrations at startup. Locally, the AppHost and Docker Compose apply them first. Elsewhere, use `dotnet ef database update` | How production applies them is not decided |
@@ -78,6 +79,7 @@ Decided December 30, 2026, except where noted.
 | That interface, `IAccountStore`, is in its own project, `ForkFull.Accounts.Contracts`. Decided December 31, 2026 | The same structure as `Profiles`, `Recipes` and `Follows` |
 | Mediator (`martinothamar/Mediator`) connects endpoints and handlers | Free, and it generates its code instead of using reflection |
 | Registering takes first name, last name, email, username and password. Names added December 31, 2026 | The same fields as the sign-up screen |
+| Registering saves the account and its profile in one transaction. Decided December 31, 2026 | No account is left without a name when the second save fails |
 | Registering does not sign the cook in | Sessions come with [issue #3](https://github.com/felipedferreira/ForkFull/issues/3) |
 | Every invalid field is reported at once | The cook can fix them in one go |
 | A username with capitals is refused, not changed | The cook sees the exact address they will get |

@@ -13,8 +13,8 @@ their "Build order" notes, not labels on GitHub. See the
 [authentication overview](overview.md) for what exists today.
 
 **In progress:** slice 2, registration ([#2](https://github.com/felipedferreira/ForkFull/issues/2)). The register
-endpoint exists; the username check and its suggestions do not. First and last names are saved with the account.
-Saving cuisines ([#18](https://github.com/felipedferreira/ForkFull/issues/18)) waits for sign-in.
+endpoint exists; the username check and its suggestions do not. First and last names are saved in the cook's
+profile. Saving cuisines ([#18](https://github.com/felipedferreira/ForkFull/issues/18)) waits for sign-in.
 
 An arrow points from work to what comes after it. Drag to pan; zoom with the buttons.
 
@@ -32,7 +32,7 @@ connected to the backend, so account actions report "not connected".
 ### Wave 1: identity
 
 Done. The base everything else stands on. The `Accounts` module has ASP.NET Core Identity: the user
-store and its migrations, password rules and lockout settings.
+store and its migrations, password rules and lockout settings. `Profiles` keeps names and, later, cuisines.
 
 ### Wave 2: registration and names
 
@@ -40,8 +40,8 @@ In progress. Two issues that can be built at the same time.
 
 - **Register:** the register endpoint is built, with names, email, username, password and server-side validation. The username
   availability check, with suggestions, is what is left.
-- **Names and cuisines:** the names part is built: `Accounts` stores the first and last name when a cook registers.
-  `Profiles` will hold only optional details, starting with cuisines. Saving those needs sign-in from wave 3.
+- **Names and cuisines:** the names part is built: registering saves the first and last name in `Profiles`, together with
+  the account. Saving cuisines needs sign-in from wave 3.
 
 ### Wave 3: sessions and email
 
@@ -70,7 +70,7 @@ them. Registering can be limited now, and the username check once it exists.
 | Done | [#9](https://github.com/felipedferreira/ForkFull/issues/9) | Sign-in screens, built in pull requests #10 and #13 | |
 | Done | [#12](https://github.com/felipedferreira/ForkFull/issues/12) | Slice 1: Identity in the `Accounts` module | Nothing |
 | 2, in progress | [#2](https://github.com/felipedferreira/ForkFull/issues/2) | Slice 2: register and username check | #12 |
-| 2, in progress | [#18](https://github.com/felipedferreira/ForkFull/issues/18) | Save names in `Accounts` (built) and cuisines in `Profiles` | #3 for cuisines |
+| 2, in progress | [#18](https://github.com/felipedferreira/ForkFull/issues/18) | Save names (built) and cuisines in `Profiles` | #3 for cuisines |
 | 3 | [#3](https://github.com/felipedferreira/ForkFull/issues/3) | Slice 3: sign-in and sign-out | #12, #2 |
 | 3 | [#4](https://github.com/felipedferreira/ForkFull/issues/4) | Slice 4: email verification and password recovery | #12, #2 |
 | 4 | [#7](https://github.com/felipedferreira/ForkFull/issues/7) | Slice 5: connect the screens to the API | #2, #3, #4, #18 |

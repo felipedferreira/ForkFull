@@ -17,8 +17,9 @@ designed but not built.
 | Sign-up, welcome, log-in and recovery screens | Built |
 | Client-side validation | Built |
 | Account store in PostgreSQL, password rules, lockout settings | Built |
+| Profile store in PostgreSQL: first and last name | Built |
 | Accounts API: register | Built |
-| Accounts API: username check, profile, sign-in, recovery | Not started |
+| Accounts API: username check, cuisines, sign-in, recovery | Not started |
 | Sessions and tokens | [Tokens decided](decisions.md#sign-in-and-recovery), not built |
 | Email verification and recovery email | Not started |
 
@@ -88,12 +89,14 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | `theme/radix.css` | Makes Radix look like ForkFull |
 
 On the backend, the `Accounts` module holds the account store, password rules and lockout settings. Its public
-interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. Registering is a slice in
+interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. The `Profiles` module holds first and last names, behind
+`IProfileStore`. Registering is a slice in
 `backend/src/ForkFull.Web/Features/Accounts/Register/`. See the [architecture doc](../architecture.md).
 
 ## The register endpoint
 
-`POST /api/accounts` takes `firstName`, `lastName`, `email`, `username` and `password`.
+`POST /api/accounts` takes `firstName`, `lastName`, `email`, `username` and `password`. It saves the account in `Accounts`
+and the names in `Profiles`, both or neither.
 
 | Result | Answer |
 |---|---|

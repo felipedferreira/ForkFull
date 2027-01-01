@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ForkFull.Integration.Tests.Accounts;
 
 // The tests share one database, so each uses its own email and username.
-public sealed class IdentityAccountStoreTests(AccountStoreFixture fixture) : IClassFixture<AccountStoreFixture>
+public sealed class IdentityAccountStoreTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
 {
     private const string Password = "zqkvmw7!";
 
@@ -19,8 +19,6 @@ public sealed class IdentityAccountStoreTests(AccountStoreFixture fixture) : ICl
         var saved = await scope.ServiceProvider.GetRequiredService<UserManager<AccountUser>>().FindByEmailAsync("new@example.com");
         Assert.Equal(created.Id, saved?.Id);
         Assert.Equal("new.cook", saved?.UserName);
-        Assert.Equal("Ana", saved?.FirstName);
-        Assert.Equal("Ribeiro", saved?.LastName);
     }
 
     [Fact]
@@ -72,7 +70,6 @@ public sealed class IdentityAccountStoreTests(AccountStoreFixture fixture) : ICl
             scope.ServiceProvider.GetRequiredService<UserManager<AccountUser>>().UserValidators.Clear();
         }
 
-        return await scope.ServiceProvider.GetRequiredService<IAccountStore>().CreateAsync(
-            firstName: "Ana", lastName: "Ribeiro", email, username, Password);
+        return await scope.ServiceProvider.GetRequiredService<IAccountStore>().CreateAsync(email, username, Password);
     }
 }
