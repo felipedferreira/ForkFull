@@ -1,15 +1,16 @@
 using ForkFull.Accounts;
-using ForkFull.Accounts.Persistence;
+using ForkFull.Database;
+using ForkFull.Profiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace ForkFull.Integration.Tests.Accounts;
+namespace ForkFull.Integration.Tests;
 
-// One PostgreSQL container for the class, with the migration applied to its main database.
-public sealed class AccountStoreFixture : IAsyncLifetime
+// One PostgreSQL container for the class, with the migrations applied to its main database.
+public sealed class DatabaseFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
 
@@ -26,9 +27,12 @@ public sealed class AccountStoreFixture : IAsyncLifetime
         ConnectionString = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Pooling = false }.ConnectionString;
         Services = BuildServices(ConnectionString);
 
-        await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.MigrateAsync();
+        await using var database = CreateMigrationContext();
+        await database.Database.MigrateAsync();
     }
+
+    internal ForkFullDbContext CreateMigrationContext() =>
+        new(new DbContextOptionsBuilder<ForkFullDbContext>().UseNpgsql(ConnectionString).Options);
 
     public async Task DisposeAsync()
     {
@@ -36,11 +40,16 @@ public sealed class AccountStoreFixture : IAsyncLifetime
         await _postgres.DisposeAsync();
     }
 
-    private static ServiceProvider BuildServices(string connectionString) =>
-        new ServiceCollection()
+    private static ServiceProvider BuildServices(string connectionString)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new("ConnectionStrings:ForkFull", connectionString)])
+            .Build();
+
+        return new ServiceCollection()
             .AddLogging()
-            .AddAccountsModule(new ConfigurationBuilder()
-                .AddInMemoryCollection([new("ConnectionStrings:ForkFull", connectionString)])
-                .Build())
+            .AddAccountsModule(configuration)
+            .AddProfilesModule(configuration)
             .BuildServiceProvider();
+    }
 }

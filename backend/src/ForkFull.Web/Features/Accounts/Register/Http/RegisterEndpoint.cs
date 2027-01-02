@@ -13,7 +13,8 @@ internal static class RegisterEndpoint
             .WithTags("Accounts")
             .WithSummary("Register an account")
             .WithDescription(
-                "Creates an account from an email, a username and a password. Does not sign the user in. "
+                "Creates an account from a first name, a last name, an email, a username and a password. "
+                + "Does not sign the user in. "
                 + "A 409 answer has a code: email-taken or username-taken.")
             .ProducesProblem(StatusCodes.Status409Conflict);
 

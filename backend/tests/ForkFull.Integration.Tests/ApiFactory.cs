@@ -16,7 +16,7 @@ internal sealed class ApiFactory(
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(environment);
-        // Not ConfigureAppConfiguration: the Accounts module reads this while the app is still being built.
+        // Not ConfigureAppConfiguration: the modules read this while the app is still being built.
         builder.UseSetting("ConnectionStrings:ForkFull", connectionString);
         if (documentationEnabled is not null)
         {

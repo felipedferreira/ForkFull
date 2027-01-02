@@ -5,6 +5,17 @@
     <ProjectReference Include="..\..\..\ForkFull.SharedKernel\ForkFull.SharedKernel.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ForkFull.Database" />
+    <InternalsVisibleTo Include="ForkFull.Unit.Tests" />
+    <InternalsVisibleTo Include="ForkFull.Integration.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

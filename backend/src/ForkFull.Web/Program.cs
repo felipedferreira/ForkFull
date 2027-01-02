@@ -1,4 +1,5 @@
 using ForkFull.Accounts;
+using ForkFull.Profiles;
 using ForkFull.Web.Features.Accounts.Register.Http;
 using Scalar.AspNetCore;
 
@@ -18,6 +19,7 @@ builder.Services.AddMediator((Mediator.MediatorOptions options) =>
 });
 
 builder.Services.AddAccountsModule(builder.Configuration);
+builder.Services.AddProfilesModule(builder.Configuration);
 
 var app = builder.Build();
 

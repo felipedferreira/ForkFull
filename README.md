@@ -85,6 +85,7 @@ The knowledge base runs at http://localhost:4630.
 backend/
   src/
     ForkFull.Web/            the application you run
+    ForkFull.Database/       creates and updates the database tables
     ForkFull.SharedKernel/   building blocks shared by modules
     ForkFull.Ports/          interfaces for outside services
     Adapters/                email and file storage

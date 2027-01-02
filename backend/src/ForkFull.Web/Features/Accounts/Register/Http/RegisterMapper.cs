@@ -6,5 +6,10 @@ namespace ForkFull.Web.Features.Accounts.Register.Http;
 internal static class RegisterMapper
 {
     public static RegisterCommand ToCommand(this RegisterRequest request) =>
-        new(request.Email, request.Username, request.Password);
+        new(
+            firstName: request.FirstName,
+            lastName: request.LastName,
+            email: request.Email,
+            username: request.Username,
+            password: request.Password);
 }

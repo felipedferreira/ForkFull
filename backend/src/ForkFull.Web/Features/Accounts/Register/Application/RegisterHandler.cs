@@ -1,18 +1,22 @@
 using ForkFull.Accounts.Contracts;
+using ForkFull.Profiles.Contracts;
 using Mediator;
 
 namespace ForkFull.Web.Features.Accounts.Register.Application;
 
-internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<RegisterHandler> logger)
+internal sealed partial class RegisterHandler(
+    IAccountStore accounts, IProfileStore profiles, ILogger<RegisterHandler> logger)
     : ICommandHandler<RegisterCommand, RegisterResult>
 {
     public async ValueTask<RegisterResult> Handle(RegisterCommand command, CancellationToken cancellationToken)
     {
+        var firstName = RegisterRules.NormalizeName(command.FirstName);
+        var lastName = RegisterRules.NormalizeName(command.LastName);
         var email = RegisterRules.NormalizeEmail(command.Email);
         var username = command.Username ?? "";
         var password = command.Password ?? "";
 
-        var errors = await FindErrors(email, username, password);
+        var errors = await FindErrors(firstName, lastName, email, username, password);
         if (errors.Count > 0)
         {
             return new RegisterResult.Invalid(errors);
@@ -21,6 +25,8 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
         switch (await accounts.CreateAsync(email, username, password))
         {
             case CreateAccountResult.Created created:
+                // TODO: Save both as one unit of work. Until then, an account whose profile fails is kept without one.
+                await profiles.CreateAsync(created.Id, firstName, lastName);
                 LogRegistered(created.Id);
                 return new RegisterResult.Created(created.Id, username);
             case CreateAccountResult.EmailTaken:
@@ -33,9 +39,20 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
     }
 
     // Every problem at once, so the user can fix them in one go.
-    private async Task<Dictionary<string, string[]>> FindErrors(string email, string username, string password)
+    private async Task<Dictionary<string, string[]>> FindErrors(
+        string firstName, string lastName, string email, string username, string password)
     {
         var errors = new Dictionary<string, string[]>();
+
+        if (RegisterRules.NameProblem(firstName, "first name") is { } firstNameProblem)
+        {
+            errors["firstName"] = [firstNameProblem];
+        }
+
+        if (RegisterRules.NameProblem(lastName, "last name") is { } lastNameProblem)
+        {
+            errors["lastName"] = [lastNameProblem];
+        }
 
         if (RegisterRules.EmailProblem(email) is { } emailProblem)
         {
@@ -56,7 +73,7 @@ internal sealed partial class RegisterHandler(IAccountStore accounts, ILogger<Re
         return errors;
     }
 
-    // The id only. Never log the email or password.
+    // The id only. Never log the names, email or password.
     [LoggerMessage(LogLevel.Information, "Account {AccountId} registered.")]
     private partial void LogRegistered(Guid accountId);
 }

@@ -7,6 +7,47 @@ namespace ForkFull.Unit.Tests.Accounts.Register;
 public class RegisterRulesTests
 {
     [Theory]
+    [InlineData(null, "")]
+    [InlineData(" Ana ", "Ana")]
+    [InlineData("Mary Jane", "Mary Jane")]
+    [InlineData("e\u0301", "\u00E9")]
+    [InlineData("\u202EAn\u200Ba\u0007", "Ana")]
+    [InlineData("An\U000E0001a", "Ana")]
+    [InlineData("\u0645\u06CC\u200C\u0646\u0627", "\u0645\u06CC\u200C\u0646\u0627")]
+    [InlineData("\u0915\u094D\u200D\u0937", "\u0915\u094D\u200D\u0937")]
+    [InlineData("\u200B", "")]
+    [InlineData("\u200C\u200D", "")]
+    [InlineData(" \u202E ", "")]
+    public void Names_are_trimmed_composed_and_cleared_of_hidden_characters(string? name, string normalized) =>
+        Assert.Equal(normalized, RegisterRules.NormalizeName(name));
+
+    [Theory]
+    [InlineData("Ana")]
+    [InlineData("O'Brien")]
+    [InlineData("Mary Jane")]
+    [InlineData("\u674E")]
+    public void Names_in_any_alphabet_are_accepted(string name) =>
+        Assert.Null(RegisterRules.NameProblem(name, "first name"));
+
+    // U+20BB7 is one character for the cook and two in a C# string.
+    [Theory]
+    [InlineData("a")]
+    [InlineData("\U00020BB7")]
+    public void Names_can_have_50_characters(string character)
+    {
+        Assert.Null(RegisterRules.NameProblem(string.Concat(Enumerable.Repeat(character, 50)), "first name"));
+        Assert.Equal(
+            "Use 50 characters or fewer.",
+            RegisterRules.NameProblem(string.Concat(Enumerable.Repeat(character, 51)), "first name"));
+    }
+
+    [Theory]
+    [InlineData("first name", "Enter your first name.")]
+    [InlineData("last name", "Enter your last name.")]
+    public void A_missing_name_is_asked_for(string label, string problem) =>
+        Assert.Equal(problem, RegisterRules.NameProblem("", label));
+
+    [Theory]
     [InlineData(" Cook@Example.com ", "cook@example.com")]
     [InlineData(null, "")]
     public void Emails_are_trimmed_and_lowercased(string? email, string normalized) =>

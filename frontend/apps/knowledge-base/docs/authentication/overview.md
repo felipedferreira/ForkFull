@@ -17,8 +17,9 @@ designed but not built.
 | Sign-up, welcome, log-in and recovery screens | Built |
 | Client-side validation | Built |
 | Account store in PostgreSQL, password rules, lockout settings | Built |
+| Profile store in PostgreSQL: first and last name | Built |
 | Accounts API: register | Built |
-| Accounts API: username check, profile, sign-in, recovery | Not started |
+| Accounts API: username check, cuisines, sign-in, recovery | Not started |
 | Sessions and tokens | [Tokens decided](decisions.md#sign-in-and-recovery), not built |
 | Email verification and recovery email | Not started |
 
@@ -50,8 +51,8 @@ flowchart LR
 
 ## Rules the screens enforce
 
-These run in the browser. The API enforces the same rules for email, username and password when an account is
-registered. It does not take names yet.
+These run in the browser. The API enforces the same rules when an account is
+registered.
 
 | Field | Rule |
 |---|---|
@@ -62,7 +63,7 @@ registered. It does not take names yet.
 
 The full name is public: it is shown on the cook's page, and sign-up says so above the name fields. Email is never shown. The app welcomes a cook by first name, and their avatar shows the first letter of each name.
 
-The API should count name length the same way as the screens. C# `string.Length` counts UTF-16 units, which gives a larger number for some characters.
+The API and the database count name length the same way as the screens. C# `string.Length` does not: it counts UTF-16 units, which gives a larger number for some characters.
 
 The reserved list holds app addresses and official-sounding names. It is in `auth/reservedHandles.ts` and, for the
 API, in `ReservedUsernames.cs`; a test checks that they match. Add every new top-level address to both.
@@ -88,12 +89,14 @@ Everything is in `frontend/apps/forkfull-ui/src/`.
 | `theme/radix.css` | Makes Radix look like ForkFull |
 
 On the backend, the `Accounts` module holds the account store, password rules and lockout settings. Its public
-interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. Registering is a slice in
+interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. The `Profiles` module holds first and last names, behind
+`IProfileStore`. Registering is a slice in
 `backend/src/ForkFull.Web/Features/Accounts/Register/`. See the [architecture doc](../architecture.md).
 
 ## The register endpoint
 
-`POST /api/accounts` takes `email`, `username` and `password`.
+`POST /api/accounts` takes `firstName`, `lastName`, `email`, `username` and `password`. It saves the account in `Accounts`,
+then the names in `Profiles`.
 
 | Result | Answer |
 |---|---|
@@ -122,6 +125,8 @@ creating the account is what finally decides.
 
 ## Known gaps
 
+- **Account without a name:** registering saves the account and the names separately. If the second save fails, the answer
+  is a `500`, the account stays without a profile, and its email and username are taken. A unit of work will fix this.
 - **Username suggestions:** the screen shows them, but the API has to come up with them
   ([issue #2](https://github.com/felipedferreira/ForkFull/issues/2)).
 - **Cuisines:** they are collected but not used yet. The design uses them to suggest cooks on home.

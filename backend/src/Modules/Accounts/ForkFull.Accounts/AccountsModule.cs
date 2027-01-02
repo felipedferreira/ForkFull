@@ -20,9 +20,7 @@ public static class AccountsModule
             throw new InvalidOperationException($"The setting ConnectionStrings:{ConnectionStringName} is missing.");
         }
 
-        services.AddDbContext<AccountsDbContext>(options => options.UseNpgsql(
-            connectionString,
-            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AccountsDbContext.Schema)));
+        services.AddDbContext<AccountsDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddOptions<AccountsLockoutOptions>()
             .Bind(configuration.GetSection(AccountsLockoutOptions.Section))

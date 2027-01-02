@@ -13,23 +13,18 @@ var postgres = builder.AddPostgres("postgres", postgresUser, postgresPassword)
     .WithImageTag("18.6")
     .WithDataVolume("forkfull-postgres-data");
 
-// The name "ForkFull" matches the connection string that the Accounts module reads.
+// The name "ForkFull" matches the connection string that the modules read.
 var forkfullDatabase = postgres.AddDatabase("ForkFull", "forkfull");
 
-// Applies pending Accounts migrations before the API starts. The API itself does not apply them.
-var migrateAccounts = builder.AddExecutable("migrate-accounts", "dotnet", builder.AppHostDirectory)
-    .WithArgs(
-        "ef", "database", "update",
-        "--project", "../Modules/Accounts/ForkFull.Accounts",
-        "--startup-project", "../ForkFull.Web",
-        "--context", "AccountsDbContext")
+// Applies pending migrations before the API starts. The API itself does not apply them.
+var migrations = builder.AddDotnetProject("migrate-database", "../ForkFull.Database/ForkFull.Database.csproj")
     .WithReference(forkfullDatabase)
     .WaitFor(forkfullDatabase);
 
 builder.AddDotnetProject("forkfull-web", "../ForkFull.Web/ForkFull.Web.csproj")
     .WithReference(forkfullDatabase)
     .WaitFor(forkfullDatabase)
-    .WaitForCompletion(migrateAccounts)
+    .WaitForCompletion(migrations)
     .WithHttpsEndpoint(port: 4611);
 
 await builder.Build().RunAsync();

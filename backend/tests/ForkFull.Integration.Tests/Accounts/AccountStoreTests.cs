@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ForkFull.Integration.Tests.Accounts;
 
 // The tests share one database, so each uses its own email and username.
-public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixture<AccountStoreFixture>, IAsyncLifetime
+public sealed class AccountStoreTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>, IAsyncLifetime
 {
     private const string Password = "correct-horse-battery-9";
 
@@ -20,26 +20,6 @@ public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixtu
     public Task InitializeAsync() => Task.CompletedTask;
 
     public async Task DisposeAsync() => await _scope.DisposeAsync();
-
-    [Fact]
-    public async Task The_migration_creates_the_accounts_schema()
-    {
-        var tables = await AccountTables(Database);
-
-        Assert.Contains("AspNetUsers", tables);
-        Assert.Contains("__EFMigrationsHistory", tables);
-    }
-
-    [Fact]
-    public async Task Migrating_twice_changes_nothing()
-    {
-        var before = await AccountTables(Database);
-
-        await Database.Database.MigrateAsync();
-
-        Assert.Equal(before, await AccountTables(Database));
-        Assert.Empty(await Database.Database.GetPendingMigrationsAsync());
-    }
 
     [Fact]
     public async Task A_user_can_be_saved()
@@ -127,9 +107,4 @@ public sealed class AccountStoreTests(AccountStoreFixture fixture) : IClassFixtu
         Assert.True(result.Succeeded, result.ToString());
         return user;
     }
-
-    private static Task<List<string>> AccountTables(AccountsDbContext database) =>
-        database.Database
-            .SqlQuery<string>($"SELECT table_name::text AS \"Value\" FROM information_schema.tables WHERE table_schema = 'accounts' ORDER BY table_name")
-            .ToListAsync();
 }

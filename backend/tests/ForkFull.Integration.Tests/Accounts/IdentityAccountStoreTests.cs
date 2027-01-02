@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ForkFull.Integration.Tests.Accounts;
 
 // The tests share one database, so each uses its own email and username.
-public sealed class IdentityAccountStoreTests(AccountStoreFixture fixture) : IClassFixture<AccountStoreFixture>
+public sealed class IdentityAccountStoreTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
 {
     private const string Password = "zqkvmw7!";
 

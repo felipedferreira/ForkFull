@@ -1,6 +1,5 @@
 # Send only what backend/Dockerfile copies.
 *
-!dotnet-tools.json
 !backend/src
 **/bin
 **/obj

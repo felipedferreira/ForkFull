@@ -4,16 +4,19 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace ForkFull.Accounts.Persistence.Migrations
+namespace ForkFull.Database.Migrations
 {
     /// <inheritdoc />
-    internal partial class InitialIdentity : Migration
+    internal partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
                 name: "accounts");
+
+            migrationBuilder.EnsureSchema(
+                name: "profiles");
 
             migrationBuilder.CreateTable(
                 name: "AspNetUsers",
@@ -106,6 +109,28 @@ namespace ForkFull.Accounts.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Profiles",
+                schema: "profiles",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    AccountId = table.Column<Guid>(type: "uuid", nullable: false),
+                    FirstName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    LastName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Profiles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Profiles_AspNetUsers_AccountId",
+                        column: x => x.AccountId,
+                        principalSchema: "accounts",
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserClaims_UserId",
                 schema: "accounts",
@@ -131,6 +156,13 @@ namespace ForkFull.Accounts.Persistence.Migrations
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Profiles_AccountId",
+                schema: "profiles",
+                table: "Profiles",
+                column: "AccountId",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -147,6 +179,10 @@ namespace ForkFull.Accounts.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "AspNetUserTokens",
                 schema: "accounts");
+
+            migrationBuilder.DropTable(
+                name: "Profiles",
+                schema: "profiles");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers",

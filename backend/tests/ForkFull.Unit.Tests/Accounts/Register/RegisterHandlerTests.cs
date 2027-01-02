@@ -1,4 +1,5 @@
 using ForkFull.Accounts.Contracts;
+using ForkFull.Profiles.Contracts;
 using ForkFull.Web.Features.Accounts.Register.Application;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -8,13 +9,16 @@ public class RegisterHandlerTests
 {
     private readonly FakeAccountStore _accounts = new();
 
+    private readonly FakeProfileStore _profiles = new();
+
     [Fact]
-    public async Task A_valid_registration_creates_an_account_with_a_normalized_email()
+    public async Task A_valid_registration_creates_an_account_and_its_profile()
     {
-        var result = await Register(" Cook@Example.com ", "cook.one", "a password");
+        var result = await Register(" Cook@Example.com ", "cook.one", "a password", " Ana ", " Ribeiro ");
 
         Assert.Equal(new RegisterResult.Created(FakeAccountStore.Id, "cook.one"), result);
         Assert.Equal([("cook@example.com", "cook.one", "a password")], _accounts.Requests);
+        Assert.Equal([(FakeAccountStore.Id, "Ana", "Ribeiro")], _profiles.Requests);
     }
 
     [Fact]
@@ -22,11 +26,14 @@ public class RegisterHandlerTests
     {
         _accounts.PasswordProblems = ["Too short.", "No digit."];
 
-        var invalid = Assert.IsType<RegisterResult.Invalid>(await Register("cook", "admin", "bad"));
+        var invalid = Assert.IsType<RegisterResult.Invalid>(await Register("cook", "admin", "bad", " ", new string('a', 51)));
 
-        Assert.Equal(["email", "password", "username"], invalid.Errors.Keys.Order());
+        Assert.Equal(["email", "firstName", "lastName", "password", "username"], invalid.Errors.Keys.Order());
+        Assert.Equal(["Enter your first name."], invalid.Errors["firstName"]);
+        Assert.Equal(["Use 50 characters or fewer."], invalid.Errors["lastName"]);
         Assert.Equal(["Too short.", "No digit."], invalid.Errors["password"]);
         Assert.Empty(_accounts.Requests);
+        Assert.Empty(_profiles.Requests);
     }
 
     [Fact]
@@ -38,14 +45,16 @@ public class RegisterHandlerTests
 
         Assert.Equal(["password"], invalid.Errors.Keys);
         Assert.Empty(_accounts.Requests);
+        Assert.Empty(_profiles.Requests);
     }
 
     [Fact]
     public async Task Missing_values_are_checked_as_empty()
     {
-        var invalid = Assert.IsType<RegisterResult.Invalid>(await Register(null, null, null));
+        var invalid = Assert.IsType<RegisterResult.Invalid>(await Register(null, null, null, null, null));
 
-        Assert.Equal(["email", "username"], invalid.Errors.Keys.Order());
+        Assert.Equal(["email", "firstName", "lastName", "username"], invalid.Errors.Keys.Order());
+        Assert.Equal(["Enter your last name."], invalid.Errors["lastName"]);
         Assert.Equal("", _accounts.CheckedPassword);
     }
 
@@ -55,6 +64,7 @@ public class RegisterHandlerTests
         _accounts.Answer = new CreateAccountResult.EmailTaken();
 
         Assert.IsType<RegisterResult.EmailTaken>(await Register("cook@example.com", "cook.one", "a password"));
+        Assert.Empty(_profiles.Requests);
     }
 
     [Fact]
@@ -63,15 +73,17 @@ public class RegisterHandlerTests
         _accounts.Answer = new CreateAccountResult.UsernameTaken();
 
         Assert.IsType<RegisterResult.UsernameTaken>(await Register("cook@example.com", "cook.one", "a password"));
+        Assert.Empty(_profiles.Requests);
     }
 
     [Fact]
     public void The_command_does_not_print_its_password() =>
-        Assert.DoesNotContain("secret", new RegisterCommand("cook@example.com", "cook.one", "secret").ToString());
+        Assert.DoesNotContain("secret", new RegisterCommand("Ana", "Ribeiro", "cook@example.com", "cook.one", "secret").ToString());
 
-    private async Task<RegisterResult> Register(string? email, string? username, string? password) =>
-        await new RegisterHandler(_accounts, NullLogger<RegisterHandler>.Instance)
-            .Handle(new RegisterCommand(email, username, password), CancellationToken.None);
+    private async Task<RegisterResult> Register(
+        string? email, string? username, string? password, string? firstName = "Ana", string? lastName = "Ribeiro") =>
+        await new RegisterHandler(_accounts, _profiles, NullLogger<RegisterHandler>.Instance)
+            .Handle(new RegisterCommand(firstName, lastName, email, username, password), CancellationToken.None);
 
     private sealed class FakeAccountStore : IAccountStore
     {
@@ -95,6 +107,17 @@ public class RegisterHandlerTests
         {
             Requests.Add((email, username, password));
             return Task.FromResult(Answer);
+        }
+    }
+
+    private sealed class FakeProfileStore : IProfileStore
+    {
+        public List<(Guid AccountId, string FirstName, string LastName)> Requests { get; } = [];
+
+        public Task CreateAsync(Guid accountId, string firstName, string lastName)
+        {
+            Requests.Add((accountId, firstName, lastName));
+            return Task.CompletedTask;
         }
     }
 }
