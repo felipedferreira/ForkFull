@@ -2,35 +2,22 @@
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS source
 WORKDIR /repo
-COPY dotnet-tools.json ./
 COPY backend/src/ backend/src/
 
 FROM source AS publish
 RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet publish backend/src/ForkFull.Web/ForkFull.Web.csproj --configuration Release --output /app /p:UseAppHost=false
 
-# One self-running program per module that applies its migrations. The API does not apply them itself.
-FROM source AS bundle
+# Applies the migrations, then stops. The API does not apply them itself.
+FROM source AS publish-migrations
 RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet tool restore && \
-    dotnet restore backend/src/ForkFull.Web/ForkFull.Web.csproj && \
-    dotnet ef migrations bundle \
-        --project backend/src/Modules/Accounts/ForkFull.Accounts \
-        --startup-project backend/src/ForkFull.Web \
-        --context AccountsDbContext \
-        --output /out/migrate-accounts && \
-    dotnet ef migrations bundle \
-        --project backend/src/Modules/Profiles/ForkFull.Profiles \
-        --startup-project backend/src/ForkFull.Web \
-        --context ProfilesDbContext \
-        --output /out/migrate-profiles
+    dotnet publish backend/src/ForkFull.Database/ForkFull.Database.csproj --configuration Release --output /app /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrations
 WORKDIR /app
-COPY --from=bundle /out/ ./
+COPY --from=publish-migrations /app ./
 USER $APP_UID
-# Stops at the first failure, so the API does not start on a half-migrated database.
-ENTRYPOINT ["sh", "-c", "./migrate-accounts && ./migrate-profiles"]
+ENTRYPOINT ["dotnet", "ForkFull.Database.dll"]
 
 # Last, so it is the default target.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api

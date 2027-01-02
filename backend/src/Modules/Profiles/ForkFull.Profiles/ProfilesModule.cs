@@ -18,9 +18,7 @@ public static class ProfilesModule
             throw new InvalidOperationException($"The setting ConnectionStrings:{ConnectionStringName} is missing.");
         }
 
-        services.AddDbContext<ProfilesDbContext>(options => options.UseNpgsql(
-            connectionString,
-            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", ProfilesDbContext.Schema)));
+        services.AddDbContext<ProfilesDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddScoped<IProfileStore, ProfileStore>();
 

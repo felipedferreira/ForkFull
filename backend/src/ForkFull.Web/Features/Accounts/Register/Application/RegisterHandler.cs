@@ -1,4 +1,3 @@
-using System.Transactions;
 using ForkFull.Accounts.Contracts;
 using ForkFull.Profiles.Contracts;
 using Mediator;
@@ -23,9 +22,11 @@ internal sealed partial class RegisterHandler(
             return new RegisterResult.Invalid(errors);
         }
 
-        switch (await Save(firstName, lastName, email, username, password))
+        switch (await accounts.CreateAsync(email, username, password))
         {
             case CreateAccountResult.Created created:
+                // TODO: Save both as one unit of work. Until then, an account whose profile fails is kept without one.
+                await profiles.CreateAsync(created.Id, firstName, lastName);
                 LogRegistered(created.Id);
                 return new RegisterResult.Created(created.Id, username);
             case CreateAccountResult.EmailTaken:
@@ -35,27 +36,6 @@ internal sealed partial class RegisterHandler(
             case var other:
                 throw new InvalidOperationException($"Unexpected result: {other.GetType().Name}.");
         }
-    }
-
-    // Both or neither: without Complete, such as when the profile fails, the account is undone too.
-    private async Task<CreateAccountResult> Save(
-        string firstName, string lastName, string email, string username, string password)
-    {
-        // Works across modules while they share one database and connection string.
-        using var transaction = new TransactionScope(
-            TransactionScopeOption.Required,
-            // PostgreSQL's usual level. The default here is Serializable.
-            new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
-            TransactionScopeAsyncFlowOption.Enabled);
-
-        var result = await accounts.CreateAsync(email, username, password);
-        if (result is CreateAccountResult.Created created)
-        {
-            await profiles.CreateAsync(created.Id, firstName, lastName);
-            transaction.Complete();
-        }
-
-        return result;
     }
 
     // Every problem at once, so the user can fix them in one go.

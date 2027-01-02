@@ -22,17 +22,15 @@ Backend, from the repo root:
 - Test one category: `dotnet test backend/tests/ForkFull.Unit.Tests`
   (also `Integration`, `Architecture`, `End2End`). Integration tests need Docker running.
 - Start the local database and the API: `dotnet run --project backend/src/ForkFull.AppHost` (Docker must be
-  running; the AppHost starts PostgreSQL on port 4640, applies each module's pending migrations, then starts the API).
+  running; the AppHost starts PostgreSQL on port 4640, applies pending migrations, then starts the API).
 - Run the database, migrations and API in containers: `docker compose up -d --build` (https://localhost:4611), or
   the `Docker Compose` run configuration in Rider. Export the certificate first; see the README.
 - Start only the database: `docker compose up -d postgres`. Compose and the AppHost share port 4640 and the
   `forkfull-postgres-data` volume, so run one or the other, not both. Stop it with `docker compose down`.
-- Apply pending migrations to the local database (run `dotnet tool restore` first). The app does not apply
-  them at startup. Run it once for `Accounts`, as here, and once for `Profiles`, with its project and `ProfilesDbContext`:
-  `dotnet ef database update --project backend/src/Modules/Accounts/ForkFull.Accounts --startup-project backend/src/ForkFull.Web --context AccountsDbContext`
-- Add a migration to `Accounts`, or to `Profiles` with its project and `ProfilesDbContext` (once per clone, run `dotnet tool restore` first), then make the
-  generated migration class `internal`:
-  `dotnet ef migrations add <Name> --project backend/src/Modules/Accounts/ForkFull.Accounts --startup-project backend/src/ForkFull.Web --context AccountsDbContext --output-dir Persistence/Migrations`
+- Apply pending migrations to the local database (once per clone, run `dotnet tool restore` first). The app does not
+  apply them at startup: `dotnet ef database update --project backend/src/ForkFull.Database`
+- Add a migration, then make the generated migration class `internal`. One set of migrations covers every module:
+  `dotnet ef migrations add <Name> --project backend/src/ForkFull.Database`
 - Apply, undo or troubleshoot migrations: [the migrations guide](frontend/apps/knowledge-base/docs/migrations.md)
 
 The frontend apps are a Bun workspace. Run `bun install` once, from `frontend/`;
@@ -78,7 +76,9 @@ Test coverage is on the run's summary page; it does not fail the run.
 - A module never references another module's main project, only its `.Contracts` project.
 - Modules never reference adapter projects. Only `ForkFull.Web` chooses adapters.
 - Each module owns its data. Never query or join another module's tables.
-- Database code stays inside the owning module.
+- Database code stays inside the owning module. The one exception is `ForkFull.Database`, which holds the migrations for
+  every module and the foreign keys between modules. Use its `ForkFullDbContext` for migrations only, never to read or
+  write data.
 - `ForkFull.SharedKernel` holds no ports and no business rules belonging to a single module.
 - A port with a separate adapter, or used by several modules, lives in `ForkFull.Ports`.
 - Keep module implementation types `internal`. Interfaces and data shapes that features or other modules use live in the

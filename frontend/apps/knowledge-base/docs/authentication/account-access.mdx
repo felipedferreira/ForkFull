@@ -32,7 +32,7 @@ connected to the backend, so account actions report "not connected".
 ### Wave 1: identity
 
 Done. The base everything else stands on. The `Accounts` module has ASP.NET Core Identity: the user
-store and its migrations, password rules and lockout settings. `Profiles` keeps names and, later, cuisines.
+store, password rules and lockout settings. `Profiles` keeps names and, later, cuisines.
 
 ### Wave 2: registration and names
 
@@ -40,7 +40,7 @@ In progress. Two issues that can be built at the same time.
 
 - **Register:** the register endpoint is built, with names, email, username, password and server-side validation. The username
   availability check, with suggestions, is what is left.
-- **Names and cuisines:** the names part is built: registering saves the first and last name in `Profiles`, together with
+- **Names and cuisines:** the names part is built: registering saves the first and last name in `Profiles`, right after
   the account. Saving cuisines needs sign-in from wave 3.
 
 ### Wave 3: sessions and email

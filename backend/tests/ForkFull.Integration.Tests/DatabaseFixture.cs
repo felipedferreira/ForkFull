@@ -1,7 +1,6 @@
 using ForkFull.Accounts;
-using ForkFull.Accounts.Persistence;
+using ForkFull.Database;
 using ForkFull.Profiles;
-using ForkFull.Profiles.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +9,7 @@ using Testcontainers.PostgreSql;
 
 namespace ForkFull.Integration.Tests;
 
-// One PostgreSQL container for the class, with every module's migrations applied to its main database.
+// One PostgreSQL container for the class, with the migrations applied to its main database.
 public sealed class DatabaseFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
@@ -28,10 +27,12 @@ public sealed class DatabaseFixture : IAsyncLifetime
         ConnectionString = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Pooling = false }.ConnectionString;
         Services = BuildServices(ConnectionString);
 
-        await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.MigrateAsync();
-        await scope.ServiceProvider.GetRequiredService<ProfilesDbContext>().Database.MigrateAsync();
+        await using var database = CreateMigrationContext();
+        await database.Database.MigrateAsync();
     }
+
+    internal ForkFullDbContext CreateMigrationContext() =>
+        new(new DbContextOptionsBuilder<ForkFullDbContext>().UseNpgsql(ConnectionString).Options);
 
     public async Task DisposeAsync()
     {

@@ -95,8 +95,8 @@ interface, `IAccountStore`, is in `ForkFull.Accounts.Contracts`. The `Profiles` 
 
 ## The register endpoint
 
-`POST /api/accounts` takes `firstName`, `lastName`, `email`, `username` and `password`. It saves the account in `Accounts`
-and the names in `Profiles`, both or neither.
+`POST /api/accounts` takes `firstName`, `lastName`, `email`, `username` and `password`. It saves the account in `Accounts`,
+then the names in `Profiles`.
 
 | Result | Answer |
 |---|---|
@@ -125,6 +125,8 @@ creating the account is what finally decides.
 
 ## Known gaps
 
+- **Account without a name:** registering saves the account and the names separately. If the second save fails, the answer
+  is a `500`, the account stays without a profile, and its email and username are taken. A unit of work will fix this.
 - **Username suggestions:** the screen shows them, but the API has to come up with them
   ([issue #2](https://github.com/felipedferreira/ForkFull/issues/2)).
 - **Cuisines:** they are collected but not used yet. The design uses them to suggest cooks on home.

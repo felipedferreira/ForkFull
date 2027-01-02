@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\ForkFull.Database\ForkFull.Database.csproj" />
     <ProjectReference Include="..\..\src\ForkFull.Web\ForkFull.Web.csproj" />
   </ItemGroup>
 

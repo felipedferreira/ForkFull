@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ForkFull.Database" />
     <InternalsVisibleTo Include="ForkFull.Unit.Tests" />
     <InternalsVisibleTo Include="ForkFull.Integration.Tests" />
   </ItemGroup>
