@@ -13,8 +13,8 @@ internal sealed partial class RegisterHandler(
         var firstName = RegisterRules.NormalizeName(command.FirstName);
         var lastName = RegisterRules.NormalizeName(command.LastName);
         var email = RegisterRules.NormalizeEmail(command.Email);
-        var username = command.Username ?? string.Empty;
-        var password = command.Password ?? string.Empty;
+        var username = command.Username ?? "";
+        var password = command.Password ?? "";
 
         var errors = await FindErrors(firstName, lastName, email, username, password);
         if (errors.Count > 0)

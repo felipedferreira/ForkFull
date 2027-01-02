@@ -91,6 +91,7 @@ Test coverage is on the run's summary page; it does not fail the run.
 - Only `ForkFull.Web` references Mediator (`martinothamar/Mediator`, not MediatR). Modules do not send messages.
 - Messages and requests that hold a password are classes, not records: a record's `ToString()` prints every value.
 - Delete a project's `Placeholder.cs` once it has real code.
+- Write an empty string as `""`, not `string.Empty`. `SourceStyleTests` in `ForkFull.Architecture.Tests` fails on it.
 - Local ports are in the 4600s. Do not use common defaults such as 3000 or 8080.
 
 ## Design and UX
